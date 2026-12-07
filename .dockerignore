@@ -1,0 +1,10 @@
+**
+!go.mod
+!go.sum
+!server/
+!server/**
+!frontend/
+!frontend/**
+frontend/node_modules/
+frontend/dist/
+frontend/.env*

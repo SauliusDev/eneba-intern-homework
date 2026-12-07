@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "project": {
+    "name": "eneba-intern-homework",
+    "productType": "Game-key marketplace demo",
+    "stack": ["React", "TypeScript", "Vite", "Go"]
+  },
+  "sources": {
+    "tokens": ["frontend/src/styles.css"],
+    "components": ["frontend/src/ui.tsx"],
+    "assets": ["frontend/public/covers"],
+    "instructions": ["PRODUCT.md", "DESIGN.md"]
+  },
+  "design": {
+    "colorMode": "dark",
+    "colors": {},
+    "typography": {},
+    "spacing": {},
+    "radius": {},
+    "shadows": {},
+    "motion": {},
+    "density": "compact"
+  },
+  "components": {
+    "installed": [],
+    "preferredPrimitives": [],
+    "patterns": []
+  },
+  "constraints": {
+    "must": [],
+    "avoid": []
+  },
+  "decisions": ["Follow the public Eneba storefront: purple surfaces, persistent global search, image-led game cards, and a separate seller comparison list."],
+  "evidence": [],
+  "generatedAt": "2026-12-05T03:57:31.886Z"
+}
