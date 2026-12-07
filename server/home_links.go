@@ -5,6 +5,18 @@ import (
 	"net/http"
 )
 
+const officialStorefront = "https://www.eneba.com"
+
+func legacyHomeDestination(href string) string {
+	// These routes are not registered in the production-baseline frontend.
+	switch href {
+	case "/store/upcoming-games", "/promo/warhammer-game-keys", "/promo/eneba-advent-calendar":
+		return officialStorefront + href
+	default:
+		return href
+	}
+}
+
 type homeLink struct {
 	Label   string `json:"label"`
 	Href    string `json:"href"`
@@ -28,12 +40,15 @@ func (a *app) homeLinks(versioned bool) http.HandlerFunc {
 			writeJSON(w, http.StatusOK, block)
 			return
 		}
+		for i := range block.Items {
+			block.Items[i].Href = legacyHomeDestination(block.Items[i].Href)
+		}
 		writeJSON(w, http.StatusOK, block.Items)
 	}
 }
 
 func linkRail(section string) (homeLinkRail, bool) {
-	const official = "https://www.eneba.com"
+	const official = officialStorefront
 	var block homeLinkRail
 	switch section {
 	case "shortcuts":

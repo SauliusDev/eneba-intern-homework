@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"reflect"
+	"slices"
 	"testing"
 )
 
@@ -25,15 +26,28 @@ func readHomeResponse[T any](t *testing.T, handler http.Handler, path string) T 
 
 func TestHomeLinkMetadataPreservesLegacyArrays(t *testing.T) {
 	handler := (&app{}).routes(nil)
+	legacyURLs := map[string]string{
+		"/store/upcoming-games":      "https://www.eneba.com/store/upcoming-games",
+		"/promo/warhammer-game-keys": "https://www.eneba.com/promo/warhammer-game-keys",
+	}
 	for _, section := range []string{"shortcuts", "egift", "upcoming"} {
 		t.Run(section, func(t *testing.T) {
 			legacy := readHomeResponse[[]homeLink](t, handler, "links/"+section)
 			block := readHomeResponse[homeLinkRail](t, handler, "v1/links/"+section)
-			if !reflect.DeepEqual(block.Items, legacy) || block.Title == "" || len(legacy) == 0 {
+			want := slices.Clone(block.Items)
+			for i, link := range want {
+				if href, ok := legacyURLs[link.Href]; ok {
+					want[i].Href = href
+				}
+			}
+			if !reflect.DeepEqual(want, legacy) || block.Title == "" || len(legacy) == 0 {
 				t.Fatalf("invalid link rail: %+v (legacy: %+v)", block, legacy)
 			}
 			if section != "shortcuts" && block.ActionURL == "" {
 				t.Fatal("missing browse destination")
+			}
+			if section == "upcoming" && block.ActionURL != "/store/upcoming-games" {
+				t.Fatalf("wrong versioned Upcoming games URL: %s", block.ActionURL)
 			}
 			for _, link := range block.Items {
 				if link.Artwork == "" || link.Href == "" {
@@ -74,7 +88,13 @@ func TestHomeCatalogMetadataAndRecommendationExpansion(t *testing.T) {
 	}
 	banners := readHomeResponse[[]promotion](t, handler, "banner")
 	hero := readHomeResponse[homeBlock[promotion]](t, handler, "v1/banner")
-	if hero.Title == "" || !reflect.DeepEqual(hero.Items, banners) || len(banners) == 0 ||
+	wantBanners := slices.Clone(hero.Items)
+	advent := slices.IndexFunc(wantBanners, func(p promotion) bool { return p.ActionURL == "/promo/eneba-advent-calendar" })
+	if advent < 0 {
+		t.Fatalf("versioned banner has no local Advent action: %+v", hero)
+	}
+	wantBanners[advent].ActionURL = "https://www.eneba.com/promo/eneba-advent-calendar"
+	if hero.Title == "" || !reflect.DeepEqual(wantBanners, banners) || len(banners) == 0 ||
 		banners[0].Headline != "Fixture: promotion" || banners[0].Artwork != "/covers/fixture.jpg" || banners[0].ActionURL != "/store/software" {
 		t.Fatalf("publisher changes did not reach both promotion contracts: %+v", hero)
 	}

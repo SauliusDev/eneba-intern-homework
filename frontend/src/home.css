@@ -74,6 +74,7 @@
 .home-directory { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 20px; margin-top: 32px; }
 .home-directory a { display: grid; min-height: 140px; justify-items: center; align-content: space-between; gap: 8px; padding: 13px 5px 16px; background: #5129b3; text-align: center; font-size: .85rem; font-weight: 700; }
 .home-directory img { object-fit: contain; }
+.home-directory .home-directory-category { align-content: center; align-items: center; }
 .home-directory a:is(:hover, :focus-visible) { background: #5825cc; box-shadow: inset 0 0 0 1px #fff; }
 .home-show-all { margin: 22px auto 0; display: flex; justify-content: center; gap: 8px; }
 .home-show-all > a:not(.button) { display: inline-flex; gap: 8px; align-items: center; padding: 11px 22px; border: 1px solid var(--muted); }

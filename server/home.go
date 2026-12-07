@@ -134,6 +134,9 @@ func (a *app) banner(versioned bool) http.HandlerFunc {
 				internalError(w, err)
 				return
 			}
+			if !versioned {
+				b.ActionURL = legacyHomeDestination(b.ActionURL)
+			}
 			items = append(items, b)
 		}
 		if err := rows.Err(); err != nil {

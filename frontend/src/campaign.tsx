@@ -172,6 +172,24 @@ export function AdventCalendar() {
       </dialog>
       <CampaignShelf heading="Eneba Gift Cards" query="type=gift-card&platform=Eneba" link="/store/eneba-gift-cards" />
       <CampaignShelf heading="Games Under €10" query="type=game&maxPrice=1000&sort=price" link={underTen} mixPlatforms />
+      <section className="campaign-shelf campaign-guide" aria-labelledby="advent-gift-guide">
+        <h2 id="advent-gift-guide">Find the perfect gift</h2>
+        <p>Give them the choice with a gift card, or find a game under €10 if you already know what they like.</p>
+        <ul>
+          <li><Link to="/store/eneba-gift-cards">Browse Eneba Gift Cards</Link></li>
+          <li><Link to="/store/gaming-gift-cards">Browse gaming gift cards</Link></li>
+          <li><Link to={underTen}>Browse games under €10</Link></li>
+        </ul>
+      </section>
+      <section className="campaign-shelf campaign-guide" aria-labelledby="advent-digital-ideas">
+        <h2 id="advent-digital-ideas">Digital gift ideas</h2>
+        <p>Try these sample listings. For wallet credit, check that the card’s region matches the recipient’s account.</p>
+        <ul>
+          <li><Link to="/game/steam-wallet-10-usd">Steam Wallet Gift Card $10</Link></li>
+          <li><Link to="/game/nintendo-eshop-20-usd">Nintendo eShop Gift Card $20</Link></li>
+          <li><Link to="/game/portal-2">Portal 2</Link></li>
+        </ul>
+      </section>
     </div>
   </div>
 }
@@ -207,6 +225,16 @@ export function DawnCampaign() {
           <li><Link to="/game/balatro">Balatro</Link></li>
         </ul>
         <Link className="button outline" to="/category/strategy">Browse strategy games <ArrowRight size={17} aria-hidden="true" /></Link>
+      </section>
+      <section className="campaign-shelf campaign-guide" aria-labelledby="dawn-universe">
+        <h2 id="dawn-universe">More from the 40K Universe</h2>
+        <p>Compare the Dawn of War IV demo listings, or explore other 40K games on the official Eneba storefront.</p>
+        <ul>
+          <li><Link to={`/store/games?${dawnQuery}`}>Browse Dawn of War IV demo listings</Link></li>
+          <li><a href="https://www.eneba.com/steam-warhammer-40-000-dawn-of-war-goty-steam-key-global">Dawn of War on Eneba</a></li>
+          <li><a href="https://www.eneba.com/steam-warhammer-40-000-boltgun-pc-steam-key-global">Boltgun on Eneba</a></li>
+          <li><a href="https://www.eneba.com/steam-warhammer-40-000-darktide-pc-steam-key-global">Darktide on Eneba</a></li>
+        </ul>
       </section>
     </div>
   </div>

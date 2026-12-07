@@ -93,6 +93,10 @@
 .dawn-features p { margin-top: 8px; }
 .dawn-related ul { padding-left: 20px; }
 .dawn-related li a { text-decoration: underline; text-underline-offset: 3px; }
+.campaign-guide { padding: clamp(16px, 3vw, 28px); border: 1px solid var(--line); background: var(--surface); }
+.campaign-guide p { max-width: 70ch; }
+.campaign-guide ul { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 16px 0 0; padding: 0; list-style: none; }
+.campaign-guide a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
 .upcoming-campaigns { padding-top: 28px; }
 .upcoming-campaigns p { margin-block: 8px 16px; }
 .upcoming-campaigns nav { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -109,4 +113,5 @@
   .advent-calendar { margin-block: 42px; }
   .dawn-campaign #dawn-offers { margin-top: 28px; }
   .dawn-features ul { grid-template-columns: minmax(0, 1fr); }
+  .campaign-guide ul { flex-direction: column; gap: 2px; }
 }
