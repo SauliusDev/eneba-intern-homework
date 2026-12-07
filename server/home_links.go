@@ -10,7 +10,7 @@ const officialStorefront = "https://www.eneba.com"
 func legacyHomeDestination(href string) string {
 	// These routes are not registered in the production-baseline frontend.
 	switch href {
-	case "/store/upcoming-games", "/promo/warhammer-game-keys", "/promo/eneba-advent-calendar":
+	case "/store/upcoming-games", "/promo/warhammer-game-keys", adventCampaignPath:
 		return officialStorefront + href
 	default:
 		return href

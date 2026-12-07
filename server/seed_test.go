@@ -85,3 +85,47 @@ func TestCampaignOfferPriceSurvivesReseed(t *testing.T) {
 		})
 	}
 }
+
+func TestAdventDestinationSurvivesRollback(t *testing.T) {
+	ctx, db := seededTestDatabase(t)
+	handler := (&app{db: db}).routes(nil)
+	const official = "https://www.eneba.com/promo/eneba-advent-calendar"
+	const local = "/promo/eneba-advent-calendar"
+
+	for _, stage := range []string{"fresh install", "recover intermediate URL"} {
+		t.Run(stage, func(t *testing.T) {
+			if stage == "recover intermediate URL" {
+				if _, err := db.ExecContext(ctx, `UPDATE promotions SET action_url = $1 WHERE id = 2`, local); err != nil {
+					t.Fatal(err)
+				}
+				if err := prepareDatabase(ctx, db); err != nil {
+					t.Fatal(err)
+				}
+			}
+			legacy := readHomeResponse[[]promotion](t, handler, "banner")
+			versioned := readHomeResponse[homeBlock[promotion]](t, handler, "v1/banner")
+			for _, want := range []struct {
+				id        int
+				persisted string
+				versioned string
+			}{
+				{2, official, local},
+				{3, "/promo/gta-6-keys", "/promo/gta-6-keys"},
+				{4, "/promo/cheap-games", "/promo/cheap-games"},
+			} {
+				var stored string
+				if err := db.QueryRowContext(ctx, `SELECT action_url FROM promotions WHERE id = $1`, want.id).Scan(&stored); err != nil {
+					t.Fatal(err)
+				}
+				if stored != want.persisted {
+					t.Errorf("promotion %d persisted %q, want %q", want.id, stored, want.persisted)
+				}
+				index := want.id - 1
+				if len(legacy) <= index || legacy[index].ID != want.id || legacy[index].ActionURL != want.persisted ||
+					len(versioned.Items) <= index || versioned.Items[index].ID != want.id || versioned.Items[index].ActionURL != want.versioned {
+					t.Errorf("invalid destinations for promotion %d: legacy %+v, versioned %+v", want.id, legacy, versioned)
+				}
+			}
+		})
+	}
+}

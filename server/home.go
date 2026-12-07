@@ -118,6 +118,8 @@ type promotion struct {
 	ActionURL      string `json:"actionUrl"`
 }
 
+const adventCampaignPath = "/promo/eneba-advent-calendar"
+
 func (a *app) banner(versioned bool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		rows, err := a.db.QueryContext(r.Context(), `SELECT id, eyebrow, headline, description, artwork, preview_artwork, action_label, action_url
@@ -134,7 +136,10 @@ func (a *app) banner(versioned bool) http.HandlerFunc {
 				internalError(w, err)
 				return
 			}
-			if !versioned {
+			if versioned && b.ActionURL == officialStorefront+adventCampaignPath {
+				// Persist the official destination for servers that predate the local route.
+				b.ActionURL = adventCampaignPath
+			} else if !versioned {
 				b.ActionURL = legacyHomeDestination(b.ActionURL)
 			}
 			items = append(items, b)

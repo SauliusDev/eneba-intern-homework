@@ -178,7 +178,7 @@ VALUES (1, 'SURFSHARK', 'Surfshark VPN offer', 'See the official offer on Eneba.
         'https://www.eneba.com/surfshark-promo-surfshark-vpn-unlimited-devices-2-month-trial-key-global'),
        (2, 'ENEBA', '24 Days of Deals', 'Browse the sample advent calendar.',
         '/eneba-home/hero-advent-calendar.jpg', '/eneba-home/hero-advent-calendar-preview.jpg', 'Open now',
-        '/promo/eneba-advent-calendar'),
+        'https://www.eneba.com/promo/eneba-advent-calendar'),
        (3, 'GTA VI', 'Grand Theft Auto VI', 'Compare sample Grand Theft Auto VI offers.',
         '/eneba-home/hero-gta-vi.jpg', '/eneba-home/hero-gta-vi-preview.jpg', 'See the promotion',
         '/promo/gta-6-keys'),
