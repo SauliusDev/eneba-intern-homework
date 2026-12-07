@@ -117,9 +117,9 @@ function LinkRail({ section, title, all }: { section: string; title?: string; al
     {title && <div className="home-shelf-heading"><h2>{title}</h2><RailArrows rail={rail} label={title} /></div>}
     {!title && <RailArrows rail={rail} label="categories" />}
     <div className="link-rail-scroll" ref={rail.viewport}>
-      {result.data.map(item => {
+      {result.data.map((item, index) => {
         const Icon = categoryIcons[item.icon ?? ''] ?? CreditCard
-        const artwork = item.artwork ?? (item.icon && ['game','gift-card','top-up','dlc'].includes(item.icon)
+        const artwork = section === 'shortcuts' ? `/eneba-home/shortcuts/${index + 1}.svg` : item.artwork ?? (item.icon && ['game','gift-card','top-up','dlc'].includes(item.icon)
           ? `/eneba-home/category-${item.icon}.svg` : undefined)
         return <Destination item={item} key={item.label}>
           {artwork ? <img src={artwork} alt="" loading="lazy" /> : <Icon size={31} strokeWidth={1.6} aria-hidden="true" />}
@@ -134,18 +134,28 @@ function LinkRail({ section, title, all }: { section: string; title?: string; al
 function Directory({ categories }: { categories: ShopCategory[] }) {
   const [expanded, setExpanded] = useState(false)
   const featured = [
-    { label: 'Steam', href: '/store/games?platform=Steam', artwork: '/covers/1245620.jpg' },
-    { label: 'Xbox', href: '/store/games?platform=Xbox', artwork: '/covers/1551360.jpg' },
-    { label: 'Cheap games', href: '/promo/cheap-games', artwork: '/eneba-home/hero-cheap-games-preview.jpg' },
+    { label: 'Steam', href: '/store/games?platform=Steam', icon: 5 },
+    { label: 'Xbox', href: '/store/games?platform=Xbox', icon: 8 },
+    { label: 'Cheap games', href: '/promo/cheap-games', icon: 19 },
+    { label: 'Eneba Gift Cards', href: '/store/eneba-gift-cards', icon: 3 },
   ]
+  const categoryPaths: Record<string, string> = {
+    game: '/store/games', 'gift-card': '/store/e-gift-cards', dlc: '/store/dlcs',
+    'top-up': '/top-up-games', software: '/store/software',
+  }
   return <section className="home-shelf">
     <div className="home-shelf-heading"><h2>Categories</h2></div>
     <div className="home-directory">
-      {categories.map(item => <Link key={item.type} to={`/store?type=${item.type}`}>
-        {item.artwork && <img src={item.artwork} alt="" loading="lazy" />}<span>{item.label}</span><ArrowRight size={17} />
-      </Link>)}
+      {categories.map(item => {
+        const Icon = categoryIcons[item.type] ?? CreditCard
+        const shortcut = ({ game: 1, 'gift-card': 3, dlc: 17, 'top-up': 13 })[item.type]
+        return <Link key={item.type} to={categoryPaths[item.type] ?? `/store?type=${item.type}`} style={item.artwork ? { backgroundImage: `linear-gradient(0deg, #1f0a4d, #1f0a4dc4), url(${item.artwork})` } : undefined}>
+          {shortcut ? <img src={`/eneba-home/shortcuts/${shortcut}.svg`} alt="" loading="lazy" /> : <Icon size={42} aria-hidden="true" />}
+          <span>{item.label}</span><ArrowRight size={17} />
+        </Link>
+      })}
       {expanded && featured.map(item => <Link key={item.href} to={item.href}>
-        <img src={item.artwork} alt="" loading="lazy" /><span>{item.label}</span><ArrowRight size={17} />
+        <img src={`/eneba-home/shortcuts/${item.icon}.svg`} alt="" loading="lazy" /><span>{item.label}</span><ArrowRight size={17} />
       </Link>)}
     </div>
     {!expanded && <div className="home-show-all"><button className="button outline" type="button" onClick={() => setExpanded(true)}>Load more</button></div>}

@@ -1,7 +1,7 @@
 .eneba-footer {
   --footer-muted: #c4b9d7;
   --footer-border: #b7abc8;
-  background: #140a30;
+  background: #150734;
   color: #fff;
   font-size: 12px;
 }
@@ -237,3 +237,5 @@
     margin-top: 24px;
   }
 }
+.eneba-footer-trustpilot-stars { display: inline-block; margin-top: 8px; }
+.eneba-footer-trustpilot-stars img { width: 145px; max-width: 100%; height: auto; }

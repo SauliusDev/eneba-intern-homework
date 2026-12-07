@@ -11,7 +11,7 @@ import { CartPage, Checkout, CheckoutResult, OrderDetails, Orders } from './purc
 import { ShellMessage } from './ui'
 import { GlobalSearch } from './search'
 import { Footer } from './footer'
-import { CheapGames, MobileTopUps } from './campaign'
+import { CheapGames, GtaCampaign, MobileTopUps } from './campaign'
 
 export function Brand() {
   return <Link className="brand" to="/" aria-label="Eneba demo home">
@@ -57,10 +57,10 @@ function Header() {
           <NavLink to="/store"><HeaderIcon name="categories" /> Categories</NavLink>
           <Link to="/promo/cheap-games">Cheap Games</Link>
           <Link to="/store/software">Software</Link>
-          <a href="https://www.eneba.com/store/eneba-gift-cards">Eneba Gift Cards</a>
+          <Link to="/store/eneba-gift-cards">Eneba Gift Cards</Link>
           <Link to="/store/e-gift-cards">eGift Cards</Link>
           <Link to="/top-up-games">Mobile games</Link>
-          <a href="https://www.eneba.com/promo/gta-6-keys" aria-label="GTA VI">GTA <img src="/brand/gta-vi.png" width="21" height="16" alt="" /></a>
+          <Link to="/promo/gta-6-keys" aria-label="GTA VI">GTA <img src="/brand/gta-vi.png" width="21" height="16" alt="" /></Link>
           <a href="https://www.eneba.com/promo/eneba-advent-calendar">Advent Calendar</a>
           <a href="https://www.eneba.com/promo/warhammer-game-keys">Dawn of War IV</a>
         </div>
@@ -113,9 +113,11 @@ function App() {
         <Route path="/store/games" element={<Store productType="game" />} />
         <Route path="/store/software" element={<Store productType="software" />} />
         <Route path="/store/e-gift-cards" element={<Store productType="gift-card" />} />
+        <Route path="/store/eneba-gift-cards" element={<Store productType="gift-card" platform="Eneba" title="Eneba gift cards | Best gift for gamers!" />} />
         <Route path="/store/gaming-gift-cards" element={<Store productType="gift-card" />} />
         <Route path="/store/dlcs" element={<Store productType="dlc" />} />
         <Route path="/promo/cheap-games" element={<CheapGames />} />
+        <Route path="/promo/gta-6-keys" element={<GtaCampaign />} />
         <Route path="/top-up-games" element={<MobileTopUps />} />
         <Route path="/game/:slug" element={<ProductPage />} />
         <Route path="/cart" element={<CartPage />} />

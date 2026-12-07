@@ -14,15 +14,17 @@ const storefrontTitles: Record<string, string> = {
   game: 'Buy Games, Gift Cards & Top Ups Cheaper',
 }
 
-export function Store({ productType }: { productType?: string }) {
+export function Store({ productType, platform, title }: { productType?: string; platform?: string; title?: string }) {
   const [params, setParams] = useSearchParams()
   const [filtersVisible, setFiltersVisible] = useState(false)
   const query = params.get('q')
   const effective = new URLSearchParams(params)
   if (productType) effective.set('type', productType)
+  if (platform) effective.set('platform', platform)
   const result = useResource<Catalog>(`/products?${effective}`)
   const categories = useResource<ShopCategory[]>('/home/categories')
-  const facets = useResource<{ platforms: string[]; regions: string[] }>(`/products/facets?${new URLSearchParams({ type: effective.get('type') ?? '' })}`)
+  const facetParams = new URLSearchParams({ type: effective.get('type') ?? '', platform: platform ?? '' })
+  const facets = useResource<{ platforms: string[]; regions: string[] }>(`/products/facets?${facetParams}`)
   const category = categories.data?.find(item => item.type === effective.get('type'))
 
   function change(key: string, value: string) {
@@ -53,19 +55,19 @@ export function Store({ productType }: { productType?: string }) {
   const last = result.data ? Math.max(1, Math.ceil(result.data.total / result.data.pageSize)) : 1
   const activeFilters = [
     { key: 'type', label: productType ? null : category?.label },
-    { key: 'platform', label: params.get('platform') },
+    { key: 'platform', label: platform ? null : params.get('platform') },
     { key: 'region', label: params.get('region') },
     { key: 'maxPrice', label: params.has('maxPrice') && Number.isFinite(Number(params.get('maxPrice'))) ? `Up to ${money(Number(params.get('maxPrice')))}` : null },
   ]
-  return <div className={`container interior store-page${productType ? ' store-page-category' : ''}`}>
-    <Breadcrumb items={[{ label: 'Store' }]} />
+  return <div className={`container interior store-page${productType ? ' store-page-category' : ''}${platform ? ' store-page-branded' : ''}`}>
+    <Breadcrumb items={title ? [{ label: 'Store', to: '/store' }, { label: title }] : [{ label: 'Store' }]} />
     <div className="page-top">
-      <h1>{query ? `Results for “${query}”` : productType && storefrontTitles[productType] || category?.label || 'Browse the marketplace'}</h1>
+      <h1>{query ? `Results for “${query}”` : title || (productType && storefrontTitles[productType]) || category?.label || 'Browse the marketplace'}</h1>
       {!productType && <p>{query ? 'Browse the closest matches in the marketplace.' : 'Compare games, gift cards, digital top ups and more.'}</p>}
     </div>
     <div className="catalog-layout">
       <aside className="filters" aria-label="Catalog filters">
-        <div className="filter-title"><SlidersHorizontal size={19} /><h2>Filters</h2><button onClick={clearFilters}>Clear</button></div>
+        <div className="filter-title"><SlidersHorizontal size={19} /><h2>Filters</h2><button onClick={clearFilters}>Clear all</button></div>
         <button className="button outline filters-toggle" aria-expanded={filtersVisible} aria-controls="filter-fields" onClick={() => setFiltersVisible(v => !v)}>
           <SlidersHorizontal size={17} /> {filtersVisible ? 'Hide filters' : 'Show filters'}
         </button>
@@ -84,12 +86,12 @@ export function Store({ productType }: { productType?: string }) {
               <input type="radio" name="type" checked={params.get('type') === item.type} onChange={() => change('type', item.type)} /> {item.label}
             </label>)}
           </fieldset>}
-          {facets.data && facet('platform', 'Platform', facets.data.platforms)}
+          {!platform && facets.data && facet('platform', 'Platform', facets.data.platforms)}
           {facets.data && facet('region', 'Region', facets.data.regions)}
           <button className="button outline mobile-filter-clear" onClick={clearFilters}>Clear filters</button>
         </div>
       </aside>
-      <section className="results" aria-label="Games">
+      <section className="results" aria-label="Catalog results">
         <div className="results-toolbar">
           <span aria-live="polite">{result.data ? `${result.data.total} ${result.data.total === 1 ? 'product' : 'products'}` : 'Catalog'}</span>
           <label className="sort">Sort by
@@ -100,11 +102,12 @@ export function Store({ productType }: { productType?: string }) {
             </select>
           </label>
         </div>
-        {activeFilters.some(filter => filter.label) && <div className="active-filters" aria-label="Active filters">
+        {(platform || activeFilters.some(filter => filter.label)) && <div className="active-filters" aria-label="Active filters">
+          {platform && <span className="fixed-filter">{platform}</span>}
           {activeFilters.map(filter => filter.label && <button key={filter.key} type="button"
             aria-label={`Remove ${filter.label} filter`} onClick={() => change(filter.key, '')}>{filter.label} <span aria-hidden="true">×</span></button>)}
         </div>}
-        {!result.data ? <LoadState {...result} label="Loading games…" />
+        {!result.data ? <LoadState {...result} label="Loading products…" />
           : result.data.items.length ? <ProductGrid items={result.data.items} quickActions />
           : <div className="empty-state"><SearchX size={34} /><h2>No products on this page</h2>
             <p>Try a different name or remove some filters.</p>
@@ -119,6 +122,14 @@ export function Store({ productType }: { productType?: string }) {
         </nav>}
       </section>
     </div>
+    {platform === 'Eneba' && <section className="gift-card-guide">
+      <h2>Choose Wallet Credit or a Particular Game</h2>
+      <p>Choose an Eneba Wallet denomination above or <Link to="/store/games">browse game keys</Link> if you already know what they want to play.</p>
+      <h2>Check Compatibility on the Product Page</h2>
+      <p>Open a listing to check its currency and region and compare the sample offers.</p>
+      <h2>When Your Purchase Is Ready</h2>
+      <p>Checkout on this demo delivers a sample code. It can’t be redeemed for Eneba Wallet credit.</p>
+    </section>}
   </div>
 }
 

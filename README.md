@@ -1,6 +1,6 @@
 # Eneba internship marketplace
 
-An independent demo marketplace with 55 seeded listings across games, gift cards, top ups, DLC, and software. It has four sample sellers, EUR pricing, and Stripe Sandbox checkout. Prices, seller ratings, and digital keys are demo data.
+An independent demo marketplace with 62 seeded listings across games, gift cards, top ups, DLC, and software. It has four sample sellers, EUR pricing, and Stripe Sandbox checkout. Prices, seller ratings, and digital keys are demo data.
 
 [Open the public marketplace demo](https://marketplace-production-599fa002.up.railway.app)
 

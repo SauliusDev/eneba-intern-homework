@@ -145,6 +145,9 @@ export function Footer() {
             </svg>
             Trustpilot
           </a>
+          <a className="eneba-footer-trustpilot-stars" href="https://www.trustpilot.com/review/eneba.com">
+            <img src="/brand/trustpilot-stars-4.5.svg" width="145" height="27" alt="See Eneba’s rating on Trustpilot" loading="lazy" />
+          </a>
         </div>
       </nav>
 

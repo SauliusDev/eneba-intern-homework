@@ -134,8 +134,9 @@ func (a *app) catalog(w http.ResponseWriter, r *http.Request) {
 
 func (a *app) catalogFacets(w http.ResponseWriter, r *http.Request) {
 	rows, err := a.db.QueryContext(r.Context(), `SELECT DISTINCT p.platform, p.region FROM products p
-		WHERE ($1 = '' OR p.type = $1) AND EXISTS (SELECT 1 FROM offers WHERE product_id = p.id) ORDER BY p.platform, p.region`,
-		r.URL.Query().Get("type"))
+		WHERE ($1 = '' OR p.type = $1) AND ($2 = '' OR p.platform = $2)
+		AND EXISTS (SELECT 1 FROM offers WHERE product_id = p.id) ORDER BY p.platform, p.region`,
+		r.URL.Query().Get("type"), r.URL.Query().Get("platform"))
 	if err != nil {
 		internalError(w, err)
 		return

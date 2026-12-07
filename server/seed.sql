@@ -105,14 +105,28 @@ FROM (VALUES
      ('wuthering-waves-lunites', 'top-up', 'Wuthering Waves Lunites', 'Kuro Games', 'Global', 'In-game currency',
       'Compare a sample Lunites pack for Wuthering Waves.', 'wuthering-waves-top-up.jpg', 599, 98),
      ('mobile-legends-diamonds', 'top-up', 'Mobile Legends Diamonds', 'Moonton', 'Global', 'In-game currency',
-      'Browse a sample Diamonds pack for Mobile Legends: Bang Bang.', 'mobile-legends-top-up.jpg', 499, 99)
+      'Browse a sample Diamonds pack for Mobile Legends: Bang Bang.', 'mobile-legends-top-up.jpg', 499, 99),
+     ('eneba-gift-card-5-eur', 'gift-card', 'Eneba Gift Card €5', 'Eneba', 'Global', 'Wallet credit',
+      'A €5 example of Eneba Wallet credit. The demo supplies a sample code only.', 'eneba-gift-5.png', 500, 121),
+     ('eneba-gift-card-10-eur', 'gift-card', 'Eneba Gift Card €10', 'Eneba', 'Global', 'Wallet credit',
+      'A €10 example of Eneba Wallet credit. The demo supplies a sample code only.', 'eneba-gift-10.png', 1000, 122),
+     ('eneba-gift-card-20-eur', 'gift-card', 'Eneba Gift Card €20', 'Eneba', 'Global', 'Wallet credit',
+      'A €20 example of Eneba Wallet credit. The demo supplies a sample code only.', 'eneba-gift-20.png', 2000, 123),
+     ('eneba-gift-card-25-eur', 'gift-card', 'Eneba Gift Card €25', 'Eneba', 'Global', 'Wallet credit',
+      'A €25 example of Eneba Wallet credit. The demo supplies a sample code only.', 'eneba-gift-25.png', 2500, 124),
+     ('eneba-gift-card-50-eur', 'gift-card', 'Eneba Gift Card €50', 'Eneba', 'Global', 'Wallet credit',
+      'A €50 example of Eneba Wallet credit. The demo supplies a sample code only.', 'eneba-gift-50.png', 5000, 125),
+     ('gta-vi-ps5-europe', 'game', 'Grand Theft Auto VI (PS5) PSN Key EUROPE', 'PlayStation', 'Europe', 'Adventure',
+      'Compare sample European PS5 offers for Grand Theft Auto VI. Demo keys are not redeemable.', 'gta-vi-ps5.jpg', 7999, 126),
+     ('gta-vi-ps5-north-america', 'game', 'Grand Theft Auto VI (PS5) PSN Key NORTH AMERICA', 'PlayStation', 'North America', 'Adventure',
+      'Compare sample North American PS5 offers for Grand Theft Auto VI. Demo keys are not redeemable.', 'gta-vi-ps5.jpg', 7999, 127)
 ) AS catalog(slug,type,title,platform,region,genre,description,cover,retail,rank)
 ON CONFLICT (slug) DO NOTHING;
 
 INSERT INTO offers (product_id, seller_id, price_cents)
 SELECT p.id, s.id, p.retail_cents * (90 + (p.sales_rank + s.id) % 10) / 100
 FROM products p CROSS JOIN sellers s
-WHERE p.type <> 'game' AND (s.name <> 'Level Up Keys' OR p.sales_rank % 2 = 0)
+WHERE (p.type <> 'game' OR p.slug LIKE 'gta-vi-ps5-%') AND (s.name <> 'Level Up Keys' OR p.sales_rank % 2 = 0)
 ORDER BY s.id, p.id
 ON CONFLICT (product_id, seller_id) DO NOTHING;
 
@@ -124,9 +138,9 @@ VALUES (1, 'SURFSHARK', 'Surfshark VPN offer', 'See the official offer on Eneba.
        (2, 'ENEBA', '24 Days of Deals', 'See the official advent calendar.',
         '/eneba-home/hero-advent-calendar.jpg', '/eneba-home/hero-advent-calendar-preview.jpg', 'Open now',
         'https://www.eneba.com/promo/eneba-advent-calendar'),
-       (3, 'GTA VI', 'Grand Theft Auto VI', 'See the official promotion on Eneba.',
+       (3, 'GTA VI', 'Grand Theft Auto VI', 'Compare sample Grand Theft Auto VI offers.',
         '/eneba-home/hero-gta-vi.jpg', '/eneba-home/hero-gta-vi-preview.jpg', 'See the promotion',
-        'https://www.eneba.com/promo/gta-6-keys'),
+        '/promo/gta-6-keys'),
        (4, 'PRICE HACK GAMES', 'Cheap games', 'See the official Eneba offers.',
         '/eneba-home/hero-cheap-games.jpg', '/eneba-home/hero-cheap-games-preview.jpg', 'Browse the promotion',
         '/promo/cheap-games')
@@ -134,4 +148,4 @@ ON CONFLICT (id) DO UPDATE SET
   eyebrow = EXCLUDED.eyebrow, headline = EXCLUDED.headline, description = EXCLUDED.description,
   artwork = EXCLUDED.artwork, preview_artwork = EXCLUDED.preview_artwork,
   action_label = EXCLUDED.action_label, action_url = EXCLUDED.action_url
-WHERE promotions.preview_artwork = '' OR (promotions.id = 4 AND promotions.action_url IS DISTINCT FROM EXCLUDED.action_url);
+WHERE promotions.preview_artwork = '' OR (promotions.id IN (3, 4) AND promotions.action_url IS DISTINCT FROM EXCLUDED.action_url);

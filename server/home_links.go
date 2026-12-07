@@ -49,7 +49,7 @@ func (a *app) homeLinks(w http.ResponseWriter, r *http.Request) {
 		})
 	case "upcoming":
 		writeJSON(w, http.StatusOK, []homeLink{
-			{Label: "Grand Theft Auto VI", Href: official + "/promo/gta-6-keys", Artwork: "/eneba-home/hero-gta-vi-preview.jpg"},
+			{Label: "Grand Theft Auto VI", Href: "/promo/gta-6-keys", Artwork: "/eneba-home/hero-gta-vi-preview.jpg"},
 			{Label: "Dawn of War IV", Href: official + "/promo/warhammer-game-keys", Artwork: "/eneba-home/dawn-of-war-iv.jpg"},
 		})
 	default:

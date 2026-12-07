@@ -36,9 +36,7 @@ export function ProductCard({ product, quickActions = false }: { product: Produc
   const added = cart.ids.includes(product.bestOfferId)
   const detail = `/game/${product.slug}`
   const discount = Math.round((1 - product.priceCents / product.retailCents) * 100)
-  const content = <>
-    <Cover product={product} />
-    <div className="card-body">
+  const details = <div className="card-body">
       <h3>{product.title}</h3>
       <span className="card-region"><Globe2 size={13} /> {product.region}</span>
       <div className="card-price">
@@ -51,15 +49,19 @@ export function ProductCard({ product, quickActions = false }: { product: Produc
         {discount > 0 && <span className="discount">−{discount}%</span>}
       </div>
     </div>
-  </>
-  if (!quickActions) return <Link to={detail} className="product-card">{content}</Link>
+  if (!quickActions) return <Link to={detail} className="product-card"><Cover product={product} />{details}</Link>
   return <article className="product-card product-card-quick">
-    <Link to={detail} className="product-card-main">{content}</Link>
-    <div className="card-quick-actions">
-      {added ? <Link className="button yellow" to="/cart">View cart</Link> :
-        <button className="button yellow" type="button" onClick={() => cart.add(product.bestOfferId)}
-          disabled={!product.bestOfferId || cart.ids.length >= 20}><ShoppingCart size={16} /> Add to cart</button>}
-      <Link className="button outline" to={`${detail}#seller-offers`}>View offers</Link>
+    <Link to={detail} className="card-cover-link" aria-label={product.title}><Cover product={product} /></Link>
+    <div className="card-quick-window">
+      <div className="card-quick-drawer">
+        <Link to={detail} className="product-card-main" tabIndex={-1}>{details}</Link>
+        <div className="card-quick-actions">
+          {added ? <Link className="button yellow" to="/cart">View cart</Link> :
+            <button className="button yellow" type="button" onClick={() => cart.add(product.bestOfferId)}
+              disabled={!product.bestOfferId || cart.ids.length >= 20}><ShoppingCart size={16} /> Add to cart</button>}
+          <Link className="button outline" to={`${detail}#seller-offers`}>View offers</Link>
+        </div>
+      </div>
     </div>
   </article>
 }

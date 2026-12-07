@@ -17,3 +17,8 @@ These white SVGs come from the inline markup of the homepage's category shortcut
 | `category-gift-card.svg` | eGift Cards | [eGift Cards](https://www.eneba.com/store/e-gift-cards) |
 | `category-top-up.svg` | Mobile games | [Mobile games](https://www.eneba.com/store/top-up-games) |
 | `category-dlc.svg` | DLCs | [DLCs](https://www.eneba.com/store/dlcs) |
+
+- `shortcuts/1.svg` through `shortcuts/19.svg`: inline icons from the [homepage category rail](https://www.eneba.com/), in display order.
+- `gta/title.png` and `../category-covers/gta-vi-ps5.jpg`: hero and PS5 listing artwork from the [GTA VI campaign](https://www.eneba.com/promo/gta-6-keys).
+- `../category-covers/eneba-gift-*.png`: denomination artwork from [Eneba Gift Cards](https://www.eneba.com/store/eneba-gift-cards).
+- `../brand/trustpilot-stars-4.5.svg`: [official Trustpilot star artwork](https://cdn.trustpilot.net/brand-assets/4.1.0/stars/stars-4.5.svg), linked to [Eneba’s live reviews](https://www.trustpilot.com/review/eneba.com).
