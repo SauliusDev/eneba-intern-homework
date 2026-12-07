@@ -1,17 +1,23 @@
-import { ArrowRight, Play, X } from 'lucide-react'
+import { ArrowRight, Gift, LockKeyhole, Play, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useResource, type Catalog } from './api'
 import { LoadState, ProductGrid } from './ui'
+import './campaign.css'
 
 const underTen = '/store/games?maxPrice=1000&sort=price'
+const dawnTitle = 'Warhammer 40,000: Dawn of War IV'
+const dawnQuery = `type=game&q=${encodeURIComponent(dawnTitle)}`
+const gtaQuery = 'type=game&q=Grand+Theft+Auto+VI&platform=PlayStation'
+const demoDay = 7
 
-function CampaignShelf({ heading, query, link, id }: { heading: string; query: string; link: string; id?: string }) {
+function CampaignShelf({ heading, query, link, id, note }: { heading: string; query: string; link?: string; id?: string; note?: string }) {
   const content = useResource<Catalog>(`/products?${query}`)
-  return <section className="campaign-shelf" id={id}>
+  return <section className="campaign-shelf" id={id} tabIndex={id ? -1 : undefined}>
     <h2>{heading}</h2>
+    {note && <p className="campaign-sample-note">{note}</p>}
     {content.data ? <ProductGrid items={content.data.items.slice(0, 5)} quickActions /> : <LoadState {...content} label="Loading offers…" />}
-    <div className="home-show-all"><Link className="button outline" to={link}>Show all <ArrowRight size={17} /></Link></div>
+    {link && <div className="home-show-all"><Link className="button outline" to={link}>Show all <ArrowRight size={17} /></Link></div>}
   </section>
 }
 
@@ -51,7 +57,7 @@ export function MobileTopUps() {
 }
 
 export function GtaCampaign() {
-  const editions = useResource<Catalog>('/products?type=game&q=Grand+Theft+Auto+VI&platform=PlayStation')
+  const editions = useResource<Catalog>(`/products?${gtaQuery}`)
   const trailer = useRef<HTMLDialogElement>(null)
   const [trailerOpen, setTrailerOpen] = useState(false)
   return <div className="gta-campaign">
@@ -82,5 +88,105 @@ export function GtaCampaign() {
       </section>
       <CampaignShelf heading="Buy GTA 6 Xbox version" query="type=gift-card&platform=Xbox" link="/store/gaming-gift-cards?platform=Xbox" />
     </div>
+  </div>
+}
+
+export function AdventCalendar() {
+  const deal = useRef<HTMLDialogElement>(null)
+  const opener = useRef<HTMLButtonElement>(null)
+
+  function openDeal(button: HTMLButtonElement) {
+    opener.current = button
+    deal.current?.showModal()
+  }
+
+  return <div className="seasonal-campaign advent-campaign">
+    <div className="container campaign-body">
+      <section className="seasonal-hero">
+        <div className="seasonal-copy">
+          <h1>Advent drops:</h1>
+          <p className="seasonal-subtitle">New deal <strong>every day</strong>!</p>
+          <p className="advent-callout"><strong>24 days of deals.</strong> Open the featured door to see how an Advent offer looks in this demo.</p>
+          <p>Gift shopping? Pick an Eneba Gift Card for the gamer on your list, or browse games under €10 for friends and family.</p>
+          <p><strong>Demo day {demoDay}</strong> · Sample offer only</p>
+          <button type="button" className="button yellow seasonal-cta" onClick={event => openDeal(event.currentTarget)}>Find deal</button>
+        </div>
+        <img className="seasonal-art" src="/eneba-home/advent-campaign.png" alt="" width="600" height="417" />
+      </section>
+      <section className="advent-calendar" aria-labelledby="advent-calendar-title">
+        <h2 id="advent-calendar-title">Hit up our <span>Advent Calendar</span></h2>
+        <p>Open day {demoDay} to reveal a sample deal. All other days are unavailable.</p>
+        <ol className="advent-doors" aria-label="Advent calendar doors">
+          {Array.from({ length: 24 }, (_, index) => {
+            const day = index + 1
+            const active = day === demoDay
+            return <li key={day}>
+              <button type="button" disabled={!active} aria-label={active ? `Open day ${day} sample deal` : `Day ${day}, unavailable`}
+                onClick={event => openDeal(event.currentTarget)}>
+                {active ? <Gift size={22} aria-hidden="true" /> : <LockKeyhole size={16} aria-hidden="true" />}
+                <span>{day}</span>
+              </button>
+            </li>
+          })}
+        </ol>
+      </section>
+      <dialog className="advent-deal" ref={deal} aria-labelledby="advent-deal-title" onClose={() => opener.current?.focus()}>
+        <form method="dialog"><button type="submit" className="icon-button" aria-label="Close deal"><X size={22} aria-hidden="true" /></button></form>
+        <h2 id="advent-deal-title">Day {demoDay} sample deal</h2>
+        <p>Compare demo seller offers for Portal 2. No coupon or redeemable key is provided.</p>
+        <Link className="button yellow" to="/game/portal-2#seller-offers">View sample offer <ArrowRight size={17} aria-hidden="true" /></Link>
+      </dialog>
+      <CampaignShelf heading="Eneba Gift Cards" query="type=gift-card&platform=Eneba" link="/store/eneba-gift-cards" />
+      <CampaignShelf heading="Games Under €10" query="type=game&maxPrice=1000&sort=price" link={underTen} />
+    </div>
+  </div>
+}
+
+export function DawnCampaign() {
+  return <div className="seasonal-campaign dawn-campaign">
+    <div className="container campaign-body">
+      <section className="seasonal-hero">
+        <div className="seasonal-copy">
+          <h1>Lead your armies</h1>
+          <p className="seasonal-subtitle">with <strong>Warhammer 40K: Dawn of War 4 key!</strong></p>
+          <p>The strategy series returns to its roots. Command iconic factions, build your armies, and fight for control of the planet Kronus in Warhammer 40,000: Dawn of War IV.</p>
+          <a className="button yellow seasonal-cta" href="#dawn-offers">To war!</a>
+        </div>
+        <img className="seasonal-art" src="/eneba-home/dawn-campaign.png" alt="" width="600" height="417" />
+      </section>
+      <CampaignShelf id="dawn-offers" heading="Warhammer 40K games" query={dawnQuery} link={`/store/games?${dawnQuery}`}
+        note="Sample offers for the internship demo. Keys are not redeemable." />
+      <section className="campaign-shelf dawn-features">
+        <h2>Warhammer 40K: Dawn of War IV key features</h2>
+        <ul>
+          <li><h3>Choose Your Army</h3><p>Command the Space Marines, Orks, Necrons or Adeptus Mechanicus.</p></li>
+          <li><h3>Execute Your Strategy</h3><p>Build your base, rally your forces and fight for control of Kronus.</p></li>
+          <li><h3>Make Your Stand</h3><p>Lead your faction through the campaign or test your tactics in multiplayer.</p></li>
+        </ul>
+      </section>
+      <section className="campaign-shelf dawn-related">
+        <h2>You will also love:</h2>
+        <p>Explore more strategy games from the demo catalog.</p>
+        <ul>
+          <li><Link to="/game/civilization-v">Sid Meier’s Civilization V</Link></li>
+          <li><Link to="/game/slay-the-spire">Slay the Spire</Link></li>
+          <li><Link to="/game/balatro">Balatro</Link></li>
+        </ul>
+        <Link className="button outline" to="/category/strategy">Browse strategy games <ArrowRight size={17} aria-hidden="true" /></Link>
+      </section>
+    </div>
+  </div>
+}
+
+export function UpcomingGames() {
+  return <div className="container campaign-body upcoming-campaigns">
+    <h1>Upcoming games</h1>
+    <p>Explore the campaigns and compare sample editions. These listings are for the internship demo; no pre-order or redeemable key is provided.</p>
+    <nav aria-label="Upcoming game campaigns">
+      <Link className="button outline" to="/promo/gta-6-keys">Grand Theft Auto VI campaign</Link>
+      <Link className="button outline" to="/promo/warhammer-game-keys">Dawn of War IV campaign</Link>
+    </nav>
+    <CampaignShelf heading="Grand Theft Auto VI" query={gtaQuery} />
+    <CampaignShelf heading={dawnTitle} query={dawnQuery} />
   </div>
 }

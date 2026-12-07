@@ -34,7 +34,7 @@ func (a *app) homeLinks(w http.ResponseWriter, r *http.Request) {
 			{Label: "Netflix", Href: official + "/store/netflix-gift-cards", Icon: "gift-card"},
 			{Label: "Nintendo", Href: "/game/nintendo-eshop-20-usd", Icon: "game"},
 			{Label: "DLCs", Href: "/store/dlcs", Icon: "dlc"},
-			{Label: "Pre-orders", Href: official + "/store/upcoming-games", Icon: "clock"},
+			{Label: "Pre-orders", Href: "/store/upcoming-games", Icon: "clock"},
 			{Label: "Cheap games", Href: "/promo/cheap-games", Icon: "credit"},
 		}
 		for index := range items {
@@ -57,7 +57,7 @@ func (a *app) homeLinks(w http.ResponseWriter, r *http.Request) {
 	case "upcoming":
 		writeJSON(w, http.StatusOK, []homeLink{
 			{Label: "Grand Theft Auto VI", Href: "/promo/gta-6-keys", Artwork: "/eneba-home/hero-gta-vi-preview.jpg"},
-			{Label: "Dawn of War IV", Href: official + "/promo/warhammer-game-keys", Artwork: "/eneba-home/dawn-of-war-iv.jpg"},
+			{Label: "Dawn of War IV", Href: "/promo/warhammer-game-keys", Artwork: "/eneba-home/dawn-of-war-iv.jpg"},
 		})
 	default:
 		writeError(w, http.StatusNotFound, "Homepage section not found.")

@@ -158,7 +158,7 @@ export function Home() {
       <LinkRail section="egift" title="Best selling eGift Cards" all={{ label: 'eGift Cards', href: '/store/e-gift-cards' }} />
       <Shelf endpoint="/home/section/gift-card" />
     </div>
-    <div className="home-band home-band-upcoming"><div className="container home-band-inner"><LinkRail section="upcoming" title="Upcoming games" all={{ label: 'Upcoming games', href: 'https://www.eneba.com/store/upcoming-games' }} /></div></div>
+    <div className="home-band home-band-upcoming"><div className="container home-band-inner"><LinkRail section="upcoming" title="Upcoming games" all={{ label: 'Upcoming games', href: '/store/upcoming-games' }} /></div></div>
     <div className="home-band home-band-genres"><div className="container home-band-inner"><Directory /></div></div>
   </div>
 }

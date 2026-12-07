@@ -11,7 +11,7 @@ import { CartPage, Checkout, CheckoutResult, OrderDetails, Orders } from './purc
 import { ShellMessage } from './ui'
 import { GlobalSearch } from './search'
 import { Footer } from './footer'
-import { CheapGames, GtaCampaign, MobileTopUps } from './campaign'
+import { AdventCalendar, CheapGames, DawnCampaign, GtaCampaign, MobileTopUps, UpcomingGames } from './campaign'
 
 export function Brand() {
   return <Link className="brand" to="/" aria-label="Eneba demo home">
@@ -61,8 +61,8 @@ function Header() {
           <Link to="/store/e-gift-cards">eGift Cards</Link>
           <Link to="/top-up-games">Mobile games</Link>
           <Link to="/promo/gta-6-keys" aria-label="GTA VI">GTA <img src="/brand/gta-vi.png" width="21" height="16" alt="" /></Link>
-          <a href="https://www.eneba.com/promo/eneba-advent-calendar">Advent Calendar</a>
-          <a href="https://www.eneba.com/promo/warhammer-game-keys">Dawn of War IV</a>
+          <Link to="/promo/eneba-advent-calendar">Advent Calendar</Link>
+          <Link to="/promo/warhammer-game-keys">Dawn of War IV</Link>
         </div>
         <span className="eneba-demo">Internship demo</span>
       </div>
@@ -116,7 +116,10 @@ function App() {
         <Route path="/store/eneba-gift-cards" element={<Store productType="gift-card" platform="Eneba" title="Eneba gift cards | Best gift for gamers!" />} />
         <Route path="/store/gaming-gift-cards" element={<Store productType="gift-card" />} />
         <Route path="/store/dlcs" element={<Store productType="dlc" />} />
+        <Route path="/store/upcoming-games" element={<UpcomingGames />} />
         <Route path="/category/:slug" element={<GenrePage />} />
+        <Route path="/promo/eneba-advent-calendar" element={<AdventCalendar />} />
+        <Route path="/promo/warhammer-game-keys" element={<DawnCampaign />} />
         <Route path="/promo/cheap-games" element={<CheapGames />} />
         <Route path="/promo/gta-6-keys" element={<GtaCampaign />} />
         <Route path="/top-up-games" element={<MobileTopUps />} />

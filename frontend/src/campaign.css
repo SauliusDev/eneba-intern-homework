@@ -1,0 +1,112 @@
+.seasonal-campaign {
+  background: radial-gradient(ellipse 440px 350px at right top, #200d50 55%, transparent 100%),
+    linear-gradient(var(--header), var(--page) 560px);
+}
+
+.seasonal-hero {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(24px, 4vw, 50px);
+  min-height: 500px;
+  padding-block: 24px;
+}
+
+.advent-campaign .seasonal-hero { min-height: 535px; }
+.seasonal-art { width: 100%; height: auto; }
+.seasonal-copy h1 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.1; }
+.seasonal-copy p { margin-top: 14px; }
+.seasonal-subtitle { font-weight: 700; font-size: clamp(1.5rem, 2.5vw, 2.125rem); line-height: 1.2; }
+.dawn-campaign .seasonal-subtitle { font-size: 1.5rem; }
+.dawn-campaign .seasonal-subtitle + p { margin-top: 22px; line-height: 1.8; }
+.seasonal-copy strong { color: var(--accent); }
+.seasonal-copy .seasonal-cta { min-width: 200px; margin-top: 24px; border-radius: 0; }
+.advent-callout { padding: 17px 22px; border: 2px dashed var(--accent); border-radius: 16px; background: var(--surface-hover); }
+
+.advent-calendar { margin-block: 72px 56px; text-align: center; }
+.advent-calendar h2 { font-size: clamp(1.5rem, 2.5vw, 2.125rem); line-height: 1.35; }
+.advent-calendar h2 span {
+  display: inline-block;
+  padding-inline: .35em;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  transform: rotate(-2deg);
+}
+.advent-calendar p { margin-top: 12px; }
+.advent-doors {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 504px;
+  padding: 0;
+  margin: 35px auto 0;
+  list-style: none;
+}
+.advent-doors button {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 58px;
+  aspect-ratio: 1;
+  padding: 4px;
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+.advent-doors button:disabled {
+  opacity: 1;
+  border-color: var(--line);
+  background: var(--surface-hover);
+  color: var(--muted);
+}
+.advent-doors button:not(:disabled):hover { background: #ffe975; }
+.advent-deal {
+  width: min(420px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  padding: 20px 24px 24px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: inherit;
+}
+.advent-deal::backdrop { background: rgb(13 4 33 / 78%); }
+.advent-deal form { display: flex; justify-content: end; margin-bottom: 12px; }
+.advent-deal p { margin-block: 8px 20px; }
+
+.dawn-campaign #dawn-offers { margin-top: 56px; }
+.dawn-campaign #dawn-offers h2 { font-size: 1.125rem; margin-bottom: 6px; }
+.campaign-sample-note { color: var(--muted); margin-bottom: 16px; }
+.dawn-features ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.dawn-features li { padding: 20px; background: var(--surface); border: 1px solid var(--line); }
+.dawn-features p { margin-top: 8px; }
+.dawn-related ul { padding-left: 20px; }
+.dawn-related li a { text-decoration: underline; text-underline-offset: 3px; }
+.upcoming-campaigns { padding-top: 28px; }
+.upcoming-campaigns p { margin-block: 8px 16px; }
+.upcoming-campaigns nav { display: flex; flex-wrap: wrap; gap: 10px; }
+
+@media (max-width: 700px) {
+  .seasonal-hero, .advent-campaign .seasonal-hero {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    gap: 22px;
+    padding-block: 20px;
+  }
+  .seasonal-art { grid-row: 1; }
+  .advent-callout { padding: 14px 17px; }
+  .advent-calendar { margin-block: 42px; }
+  .dawn-campaign #dawn-offers { margin-top: 28px; }
+  .dawn-features ul { grid-template-columns: minmax(0, 1fr); }
+}

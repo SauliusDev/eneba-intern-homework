@@ -38,3 +38,11 @@ The Categories directory uses the [Eneba homepage](https://www.eneba.com/) tiles
 | `genres/racing.svg` | [Racing, under Load more](https://assets.eneba.games/tag/v2/racing.svg) |
 
 The additional genre listings use local Steam library covers: [`../covers/227300.jpg`](https://cdn.cloudflare.steamstatic.com/steam/apps/227300/library_600x900.jpg) (Euro Truck Simulator 2), [`../covers/255710.jpg`](https://cdn.cloudflare.steamstatic.com/steam/apps/255710/library_600x900.jpg) (Cities: Skylines), and [`../covers/8930.jpg`](https://cdn.cloudflare.steamstatic.com/steam/apps/8930/library_600x900.jpg) (Sid Meier’s Civilization V).
+
+## Advent and Dawn of War IV campaigns
+
+| Local file | Official reference |
+| --- | --- |
+| `advent-campaign.png` (600 × 417 PNG) | Hero artwork on the [Eneba Advent Calendar](https://www.eneba.com/promo/eneba-advent-calendar) |
+| `dawn-campaign.png` (600 × 417 PNG) | Hero artwork on the [Dawn of War IV campaign](https://www.eneba.com/promo/warhammer-game-keys) |
+| `../category-covers/dawn-of-war-iv-steam.jpg` (264 × 352 JPEG) | Cover displayed in the Dawn campaign’s Warhammer 40K games shelf, reused for both demo regions |

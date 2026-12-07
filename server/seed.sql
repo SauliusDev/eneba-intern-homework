@@ -122,14 +122,18 @@ FROM (VALUES
      ('gta-vi-ps5-europe', 'game', 'Grand Theft Auto VI (PS5) PSN Key EUROPE', 'PlayStation', 'Europe', 'Adventure',
       'Compare sample European PS5 offers for Grand Theft Auto VI. Demo keys are not redeemable.', 'gta-vi-ps5.jpg', 7999, 126),
      ('gta-vi-ps5-north-america', 'game', 'Grand Theft Auto VI (PS5) PSN Key NORTH AMERICA', 'PlayStation', 'North America', 'Adventure',
-      'Compare sample North American PS5 offers for Grand Theft Auto VI. Demo keys are not redeemable.', 'gta-vi-ps5.jpg', 7999, 127)
+      'Compare sample North American PS5 offers for Grand Theft Auto VI. Demo keys are not redeemable.', 'gta-vi-ps5.jpg', 7999, 127),
+     ('dawn-of-war-iv-steam', 'game', 'Warhammer 40,000: Dawn of War IV', 'Steam', 'Global', 'Strategy',
+      'Compare sample Global Steam offers for Dawn of War IV. Demo keys are not redeemable.', 'dawn-of-war-iv-steam.jpg', 5999, 134),
+     ('dawn-of-war-iv-steam-europe', 'game', 'Warhammer 40,000: Dawn of War IV – Europe', 'Steam', 'Europe', 'Strategy',
+      'Compare sample European Steam offers for Dawn of War IV. Demo keys are not redeemable.', 'dawn-of-war-iv-steam.jpg', 5999, 135)
 ) AS catalog(slug,type,title,platform,region,genre,description,cover,retail,rank)
 ON CONFLICT (slug) DO NOTHING;
 
 INSERT INTO offers (product_id, seller_id, price_cents)
 SELECT p.id, s.id, p.retail_cents * (90 + (p.sales_rank + s.id) % 10) / 100
 FROM products p CROSS JOIN sellers s
-WHERE (p.type <> 'game' OR p.slug LIKE 'gta-vi-ps5-%') AND (s.name <> 'Level Up Keys' OR p.sales_rank % 2 = 0)
+WHERE (p.type <> 'game' OR p.slug LIKE 'gta-vi-ps5-%' OR p.slug LIKE 'dawn-of-war-iv-%') AND (s.name <> 'Level Up Keys' OR p.sales_rank % 2 = 0)
 ORDER BY s.id, p.id
 ON CONFLICT (product_id, seller_id) DO NOTHING;
 
@@ -138,9 +142,9 @@ OVERRIDING SYSTEM VALUE
 VALUES (1, 'SURFSHARK', 'Surfshark VPN offer', 'See the official offer on Eneba.',
         '/eneba-home/hero-surfshark.jpg', '/eneba-home/hero-surfshark-preview.jpg', 'Get Surfshark',
         'https://www.eneba.com/surfshark-promo-surfshark-vpn-unlimited-devices-2-month-trial-key-global'),
-       (2, 'ENEBA', '24 Days of Deals', 'See the official advent calendar.',
+       (2, 'ENEBA', '24 Days of Deals', 'Browse the sample advent calendar.',
         '/eneba-home/hero-advent-calendar.jpg', '/eneba-home/hero-advent-calendar-preview.jpg', 'Open now',
-        'https://www.eneba.com/promo/eneba-advent-calendar'),
+        '/promo/eneba-advent-calendar'),
        (3, 'GTA VI', 'Grand Theft Auto VI', 'Compare sample Grand Theft Auto VI offers.',
         '/eneba-home/hero-gta-vi.jpg', '/eneba-home/hero-gta-vi-preview.jpg', 'See the promotion',
         '/promo/gta-6-keys'),
@@ -151,4 +155,4 @@ ON CONFLICT (id) DO UPDATE SET
   eyebrow = EXCLUDED.eyebrow, headline = EXCLUDED.headline, description = EXCLUDED.description,
   artwork = EXCLUDED.artwork, preview_artwork = EXCLUDED.preview_artwork,
   action_label = EXCLUDED.action_label, action_url = EXCLUDED.action_url
-WHERE promotions.preview_artwork = '' OR (promotions.id IN (3, 4) AND promotions.action_url IS DISTINCT FROM EXCLUDED.action_url);
+WHERE promotions.preview_artwork = '' OR (promotions.id IN (2, 3, 4) AND promotions.action_url IS DISTINCT FROM EXCLUDED.action_url);
