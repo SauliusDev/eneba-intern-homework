@@ -37,8 +37,11 @@
 .promo-link:focus-visible, .promo-expand:focus-visible { outline-offset: -5px; }
 .promo-panel[data-active='false'] .promo-link { display: none; }
 .home-promo-placeholder { display: grid; min-height: 285px; place-items: center; background: var(--header); }
-.home-body { padding-block: 36px 64px; }
-.home-body, .campaign-body, .cheap-campaign-content { width: min(1200px, calc(100% - 40px)); }
+.home-body { padding-block: 30px 40px; }
+.home-body, .home-band-inner, .campaign-body, .cheap-campaign-content { width: min(1200px, calc(100% - 40px)); }
+.home-band { padding-block: 48px 40px; }
+.home-band-upcoming { background: #401b96; }
+.home-band-genres { background: #2b166c; }
 .store-page { width: min(1200px, calc(100% - 40px)); }
 .store-page-category .page-top h1 { font-size: clamp(1.65rem, 3vw, 2.25rem); text-wrap: initial; }
 .store-page-branded .page-top h1 { font-size: clamp(1.65rem, 3vw, 1.875rem); }
@@ -74,15 +77,19 @@
 .home-directory a:hover { border-color: var(--accent); }
 .home-show-all { margin: 22px auto 0; display: flex; justify-content: center; gap: 8px; }
 .home-show-all > a:not(.button) { display: inline-flex; gap: 8px; align-items: center; padding: 11px 22px; border: 1px solid var(--muted); }
+.home-band-inner > :is(.home-shelf, .home-link-rail) { margin-top: 0; }
+.home-band .home-show-all { margin-top: 40px; }
+.home-band .home-show-all > :is(button, a) { min-width: min(194px, 100%); min-height: 36px; padding: 7px 15px; border: 1px solid #fff; border-radius: 0; justify-content: center; font-weight: 700; }
 .recommendations-more { margin-top: 16px; }
 .link-rail-scroll { display: grid; grid-auto-flow: column; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 4px; margin: -4px; }
 .link-rail-scroll a { position: relative; display: grid; scroll-snap-align: start; align-content: start; color: white; gap: 8px; }
 .link-rail-scroll a:hover { color: var(--accent); }
-.home-link-shortcuts { position: relative; padding-inline: 26px; }
-.home-link-shortcuts .link-rail-scroll { grid-auto-columns: minmax(105px, 1fr); }
+.home-link-shortcuts { position: relative; }
+.home-link-shortcuts .link-rail-scroll { grid-auto-columns: 100px; gap: 5px; margin-inline: -11px; padding-inline: 20px; scroll-padding-inline: 20px; }
 .home-link-shortcuts .link-rail-scroll a { justify-items: center; padding: 5px 0 8px; white-space: nowrap; font-size: .88rem; font-weight: 700; }
-.home-link-shortcuts .link-rail-scroll img { width: 34px; height: 34px; object-fit: contain; }
-.home-link-shortcuts > .shelf-arrows { position: absolute; inset: 17px 0 auto; justify-content: space-between; pointer-events: none; }
+.shortcut-icon { display: block; width: 34px; height: 34px; background: currentColor; mask-position: center; mask-size: contain; mask-repeat: no-repeat; }
+.home-link-shortcuts .link-rail-scroll a:focus-visible { color: var(--accent); outline-offset: -3px; }
+.home-link-shortcuts > .shelf-arrows { position: absolute; inset: 17px -11px auto; z-index: 1; justify-content: space-between; pointer-events: none; }
 .home-link-shortcuts > .shelf-arrows button { background: transparent; border: 0; width: 24px; pointer-events: auto; }
 .home-link-egift .link-rail-scroll { grid-auto-columns: calc((100% - 64px) / 5); }
 .home-link-egift .link-rail-scroll img { width: 100%; aspect-ratio: 1.45; object-fit: cover; }
@@ -138,6 +145,7 @@ body:has(.gta-campaign) .eneba-header { background: transparent; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .home-link-shortcuts .link-rail-scroll a { transition: color 250ms; }
   .promo-track { transition: grid-template-columns 250ms ease-in-out; }
   .promo-art { transition: opacity 150ms ease-in-out, transform 150ms ease-in-out; }
   .promo-panel[data-active='true'] .promo-art-preview { transform: translateX(-100%); }
@@ -163,8 +171,6 @@ body:has(.gta-campaign) .eneba-header { background: transparent; }
   .promo-panel[data-active='false'] .promo-link { display: block; }
   .promo-expand { display: none; }
   .home-body { padding-top: 8px; }
-  .home-link-shortcuts { padding-inline: 0; }
-  .home-link-shortcuts .link-rail-scroll { grid-auto-columns: 87px; }
   .home-link-shortcuts .link-rail-scroll a { font-size: .74rem; }
   .home-shelf { margin-top: 22px; }
   .home-shelf-heading { margin-bottom: 11px; }
@@ -172,6 +178,7 @@ body:has(.gta-campaign) .eneba-header { background: transparent; }
   .home-shelf-wide .product-grid { grid-auto-columns: 57%; }
   .shelf-arrows { display: none; }
   .home-link-egift .shelf-arrows { display: flex; }
+  .home-band { padding-block: 28px; }
   .home-directory { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .home-link-egift .link-rail-scroll { grid-auto-columns: 41%; }
   .cheap-campaign-content { grid-template-columns: 1fr; padding-block: 23px; min-height: auto; }

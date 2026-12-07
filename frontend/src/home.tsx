@@ -1,7 +1,7 @@
 import { ArrowRight, ChevronLeft, ChevronRight, Clock3, CreditCard, Gamepad2, Gift, Monitor, Puzzle, Smartphone, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useResource, type Banner, type Catalog, type HomeLink, type Rail, type ShopCategory } from './api'
+import { useResource, type Banner, type Catalog, type HomeLink, type HomeLinkRail, type Rail, type ShopCategory } from './api'
 import { LoadState, ProductGrid } from './ui'
 import './home.css'
 
@@ -109,25 +109,23 @@ function Shelf({ endpoint, wide = false, recommendations = false }: { endpoint: 
   </section>
 }
 
-function LinkRail({ section, title, all }: { section: string; title?: string; all?: HomeLink }) {
-  const result = useResource<HomeLink[]>(`/home/links/${section}`)
-  const rail = useRail(Boolean(result.data?.length))
+function LinkRail({ section }: { section: string }) {
+  const result = useResource<HomeLinkRail>(`/home/links/${section}`)
+  const rail = useRail(Boolean(result.data?.items.length))
   if (!result.data) return <LoadState {...result} label="Loading…" />
-  return <section className={`home-link-rail home-link-${section}`} aria-label={title ?? 'Browse categories'}>
-    {title && <div className="home-shelf-heading"><h2>{title}</h2><RailArrows rail={rail} label={title} /></div>}
-    {!title && <RailArrows rail={rail} label="categories" />}
+  const { title, action, items } = result.data
+  const shortcuts = section === 'shortcuts'
+  return <section className={`home-link-rail home-link-${section}`} aria-label={title}>
+    {shortcuts ? <RailArrows rail={rail} label={title} /> : <div className="home-shelf-heading"><h2>{title}</h2><RailArrows rail={rail} label={title} /></div>}
     <div className="link-rail-scroll" ref={rail.viewport}>
-      {result.data.map((item, index) => {
-        const Icon = categoryIcons[item.icon ?? ''] ?? CreditCard
-        const artwork = section === 'shortcuts' ? `/eneba-home/shortcuts/${index + 1}.svg` : item.artwork ?? (item.icon && ['game','gift-card','top-up','dlc'].includes(item.icon)
-          ? `/eneba-home/category-${item.icon}.svg` : undefined)
-        return <Destination item={item} key={item.label}>
-          {artwork ? <img src={artwork} alt="" loading="lazy" /> : <Icon size={31} strokeWidth={1.6} aria-hidden="true" />}
-          <span className={section === 'egift' ? 'sr-only' : undefined}>{item.label}</span>
-        </Destination>
-      })}
+      {items.map(item => <Destination item={item} key={item.label}>
+        {item.artwork && (shortcuts
+          ? <span className="shortcut-icon" style={{ maskImage: `url("${item.artwork}")` }} aria-hidden="true" />
+          : <img src={item.artwork} alt="" loading="lazy" />)}
+        <span className={section === 'egift' ? 'sr-only' : undefined}>{item.label}</span>
+      </Destination>)}
     </div>
-    {all && <div className="home-show-all"><Destination item={all}>Show all <ArrowRight size={17} /></Destination></div>}
+    {action && <div className="home-show-all"><Destination item={action}>Show all <ArrowRight size={17} /></Destination></div>}
   </section>
 }
 
@@ -171,10 +169,10 @@ export function Home() {
       <Shelf endpoint="/home/section/top-up" wide />
       <Shelf endpoint="/home/best-sellers" recommendations />
       <Shelf endpoint="/home/section/game" />
-      <LinkRail section="egift" title="Best selling eGift Cards" all={{ label: 'eGift Cards', href: '/store/e-gift-cards' }} />
+      <LinkRail section="egift" />
       <Shelf endpoint="/home/section/gift-card" />
-      <LinkRail section="upcoming" title="Upcoming games" all={{ label: 'Upcoming games', href: 'https://www.eneba.com/store/upcoming-games' }} />
-      {!!categories.data?.length && <Directory categories={categories.data} />}
     </div>
+    <div className="home-band home-band-upcoming"><div className="container home-band-inner"><LinkRail section="upcoming" /></div></div>
+    {!!categories.data?.length && <div className="home-band home-band-genres"><div className="container home-band-inner"><Directory categories={categories.data} /></div></div>}
   </div>
 }
