@@ -35,7 +35,18 @@ FROM (VALUES
  ('ultrakill','ULTRAKILL','Steam','Global','Shooter','Dash through a fast-paced retro shooter built around movement and combo scoring.',1229490,2499,32),
  ('euro-truck-simulator-2','Euro Truck Simulator 2','Steam','Global','Simulation','Build a trucking business and deliver cargo across Europe.',227300,1999,128),
  ('cities-skylines','Cities: Skylines','Steam','Europe','Simulation','Plan neighborhoods, transit, and services for a growing city.',255710,2799,129),
- ('civilization-v','Sid Meier’s Civilization V','Steam','Global','Strategy','Guide a civilization through diplomacy, discovery, and expansion.',8930,2999,131)
+ ('civilization-v','Sid Meier’s Civilization V','Steam','Global','Strategy','Guide a civilization through diplomacy, discovery, and expansion.',8930,2999,131),
+ ('homefront','Homefront','Steam','Global','Shooter','Follow the resistance through the story campaign of this first-person shooter.',55100,999,132),
+ ('witcher-enhanced','The Witcher: Enhanced Edition Director’s Cut','Steam','Global','Action RPG','Play the original story of Geralt of Rivia.',20900,999,133),
+ ('dark-souls-remastered-xbox','Dark Souls: Remastered','Xbox','Global','Action RPG','Return to Lordran in the remastered original Dark Souls for Xbox One.',570940,3999,136),
+ ('fallout-76-xbox','Fallout 76','Xbox','Global','Action RPG','Explore Appalachia with other vault dwellers in this online RPG for Xbox One.',1151340,3999,137),
+ ('sonic-mania-xbox','Sonic Mania','Xbox','Global','Platformer','Race through new and familiar levels as Sonic, Tails, or Knuckles on Xbox One.',584400,1999,138),
+ ('halo-master-chief-collection-xbox','Halo: The Master Chief Collection','Xbox','Global','Shooter','Play six Halo campaigns and their multiplayer modes in one collection for Xbox One.',976730,3999,139),
+ ('among-us-switch','Among Us','Nintendo','North America','Social deduction','Finish your tasks or find the impostors in the Nintendo Switch edition.',945360,499,140),
+ ('wall-world-switch','Wall World','Nintendo','North America','Survival','Mine resources and defend your moving base on Nintendo Switch.',2187290,699,141),
+ ('a-short-hike-switch','A Short Hike','Nintendo','North America','Adventure','Climb, glide, and explore Hawk Peak on Nintendo Switch.',1055540,799,142),
+ ('downwell-switch','Downwell','Nintendo','North America','Action','Descend a well and time your Gunboots shots in this action game for Nintendo Switch.',360740,299,143),
+ ('vampire-survivors-switch','Vampire Survivors','Nintendo','North America','Roguelike','Build a loadout and outlast enemy waves in the Nintendo Switch edition.',1794680,499,144)
 ) AS catalog(slug,title,platform,region,genre,description,app,retail,rank)
 ON CONFLICT (slug) DO NOTHING;
 
@@ -64,8 +75,16 @@ FROM (VALUES
      'Add $25 to a U.S. Microsoft account for Xbox games, add-ons, and other eligible purchases.', 'xbox-gift-card.jpg', 2500, 103),
     ('nintendo-eshop-20-usd', 'gift-card', 'Nintendo eShop Gift Card $20', 'Nintendo', 'North America', 'Wallet credit',
      'Add $20 to a U.S. Nintendo eShop account for digital games and add-ons.', 'nintendo-eshop.jpg', 2000, 104),
-    ('apple-gift-card-25-usd', 'gift-card', 'Apple Gift Card $25', 'Apple', 'North America', 'Wallet credit',
-     'Add $25 to a U.S. Apple Account balance for eligible Apple purchases and subscriptions.', 'apple-gift-card.jpg', 2500, 105),
+     ('apple-gift-card-25-usd', 'gift-card', 'Apple Gift Card $25', 'Apple', 'North America', 'Wallet credit',
+      'Add $25 to a U.S. Apple Account balance for eligible Apple purchases and subscriptions.', 'apple-gift-card.jpg', 2500, 105),
+     ('playstation-store-50-usd', 'gift-card', 'PlayStation Store Gift Card $50', 'PlayStation', 'North America', 'Wallet credit',
+      'Sample $50 credit for a U.S. PlayStation Store wallet.', 'playstation-store.jpg', 5000, 145),
+     ('playstation-store-100-usd', 'gift-card', 'PlayStation Store Gift Card $100', 'PlayStation', 'North America', 'Wallet credit',
+      'Sample $100 credit for a U.S. PlayStation Store wallet.', 'playstation-store.jpg', 10000, 146),
+     ('xbox-gift-card-50-usd', 'gift-card', 'Xbox Gift Card $50', 'Xbox', 'North America', 'Wallet credit',
+      'Sample $50 credit for a U.S. Microsoft account.', 'xbox-gift-card.jpg', 5000, 147),
+     ('xbox-gift-card-100-usd', 'gift-card', 'Xbox Gift Card $100', 'Xbox', 'North America', 'Wallet credit',
+      'Sample $100 credit for a U.S. Microsoft account.', 'xbox-gift-card.jpg', 10000, 148),
     ('shadow-of-the-erdtree', 'dlc', 'ELDEN RING: Shadow of the Erdtree', 'Steam', 'Global', 'Expansion',
      'Journey to the Land of Shadow and uncover Miquella’s story. Requires the ELDEN RING base game.', 'shadow-of-the-erdtree.jpg', 3999, 106),
     ('phantom-liberty', 'dlc', 'Cyberpunk 2077: Phantom Liberty', 'Steam', 'Global', 'Expansion',
@@ -100,8 +119,12 @@ FROM (VALUES
       'Explore a sample Diamonds denomination for Free Fire.', 'free-fire-top-up.jpg', 599, 97),
      ('wuthering-waves-lunites', 'top-up', 'Wuthering Waves Lunites', 'Kuro Games', 'Global', 'In-game currency',
       'Compare a sample Lunites pack for Wuthering Waves.', 'wuthering-waves-top-up.jpg', 599, 98),
-     ('mobile-legends-diamonds', 'top-up', 'Mobile Legends Diamonds', 'Moonton', 'Global', 'In-game currency',
-      'Browse a sample Diamonds pack for Mobile Legends: Bang Bang.', 'mobile-legends-top-up.jpg', 499, 99),
+      ('mobile-legends-diamonds', 'top-up', 'Mobile Legends Diamonds', 'Moonton', 'Global', 'In-game currency',
+       'Browse a sample Diamonds pack for Mobile Legends: Bang Bang.', 'mobile-legends-top-up.jpg', 499, 99),
+      ('pubg-mobile-60-uc', 'top-up', 'PUBG Mobile: 60 UC', 'PUBG Mobile', 'Global', 'In-game currency',
+       'Compare sample offers for 60 UC in PUBG Mobile. No game account is required.', 'pubg-mobile-uc.jpg', 199, 100),
+      ('roblox-400-robux', 'top-up', 'Roblox: 400 Robux', 'Roblox', 'Global', 'In-game currency',
+       'Compare sample offers for 400 Robux. The demo does not credit a Roblox account.', 'roblox-robux.jpg', 599, 101),
      ('eneba-gift-card-5-eur', 'gift-card', 'Eneba Gift Card €5', 'Eneba', 'Global', 'Wallet credit',
       'A €5 example of Eneba Wallet credit. The demo supplies a sample code only.', 'eneba-gift-5.png', 500, 121),
      ('eneba-gift-card-10-eur', 'gift-card', 'Eneba Gift Card €10', 'Eneba', 'Global', 'Wallet credit',
@@ -124,14 +147,18 @@ FROM (VALUES
 ON CONFLICT (slug) DO NOTHING;
 
 -- Sample campaign editions use the same near-retail pricing as non-game products.
-WITH priced_products AS (
-    SELECT id, retail_cents, sales_rank,
+WITH xbox_campaign_prices(slug, base_price) AS (
+    VALUES ('dark-souls-remastered-xbox', 899), ('fallout-76-xbox', 749),
+           ('sonic-mania-xbox', 599), ('halo-master-chief-collection-xbox', 849)
+), priced_products AS (
+    SELECT products.id, retail_cents, sales_rank, base_price,
            type <> 'game' OR slug LIKE 'gta-vi-ps5-%' OR slug LIKE 'dawn-of-war-iv-%' AS near_retail
-    FROM products
+    FROM products LEFT JOIN xbox_campaign_prices USING (slug)
 )
 INSERT INTO offers (product_id, seller_id, price_cents)
 SELECT p.id, s.id,
-       CASE WHEN p.near_retail THEN p.retail_cents * (90 + (p.sales_rank + s.id) % 10) / 100
+       CASE WHEN p.base_price IS NOT NULL THEN p.base_price + ((s.id + p.sales_rank) % 4) * 25
+            WHEN p.near_retail THEN p.retail_cents * (90 + (p.sales_rank + s.id) % 10) / 100
             ELSE greatest(199, p.retail_cents * (25 + (p.sales_rank * 17 % 54)) / 100) + ((s.id + p.sales_rank) % 4) * 125
        END
 FROM priced_products p CROSS JOIN sellers s

@@ -108,7 +108,9 @@
 .topup-campaign h1 { font-size: clamp(2.15rem, 4.5vw, 4.15rem); max-width: 21ch; }
 .topup-steps ol { display: flex; flex-wrap: wrap; gap: 20px 32px; padding-left: 20px; }
 
-.gta-campaign, body:has(.gta-campaign) { background: linear-gradient(155deg, #375fd8, #ff6ac5 50%, #e89046) fixed; }
+body:has(.gta-campaign) {
+  background: linear-gradient(155deg, #375fd8, #ff6ac5 50%, #e89046) top / 100% 780px no-repeat var(--page);
+}
 body:has(.gta-campaign) .eneba-header { background: transparent; }
 .gta-hero { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: clamp(24px, 4vw, 50px); padding-top: 38px; }
 .gta-intro h1 { font-size: clamp(2.25rem, 4vw, 3rem); line-height: 1.12; font-weight: 800; }

@@ -11,12 +11,28 @@ const dawnQuery = `type=game&q=${encodeURIComponent(dawnTitle)}`
 const gtaQuery = 'type=game&q=Grand+Theft+Auto+VI&platform=PlayStation'
 const demoDay = 7
 
-function CampaignShelf({ heading, query, link, id, note }: { heading: string; query: string; link?: string; id?: string; note?: string }) {
+function shelfItems(items: Catalog['items'], mixPlatforms: boolean) {
+  if (!mixPlatforms) return items.slice(0, 5)
+
+  // Give each platform a slot before repeating it, in the API's order within each platform.
+  const byPlatform = new Map<string, number>()
+  return items.map(item => {
+    const position = byPlatform.get(item.platform) ?? 0
+    byPlatform.set(item.platform, position + 1)
+    return { item, position }
+  }).sort((a, b) => a.position - b.position).slice(0, 5).map(({ item }) => item)
+}
+
+function CampaignShelf({ heading, query, link, id, note, mixPlatforms = false }: {
+  heading: string; query: string; link?: string; id?: string; note?: string; mixPlatforms?: boolean
+}) {
   const content = useResource<Catalog>(`/products?${query}`)
   return <section className="campaign-shelf" id={id} tabIndex={id ? -1 : undefined}>
     <h2>{heading}</h2>
     {note && <p className="campaign-sample-note">{note}</p>}
-    {content.data ? <ProductGrid items={content.data.items.slice(0, 5)} quickActions /> : <LoadState {...content} label="Loading offers…" />}
+    {!content.data ? <LoadState {...content} label="Loading offers…" />
+      : content.data.items.length ? <ProductGrid items={shelfItems(content.data.items, mixPlatforms)} quickActions />
+      : <p>No matching offers right now.</p>}
     {link && <div className="home-show-all"><Link className="button outline" to={link}>Show all <ArrowRight size={17} /></Link></div>}
   </section>
 }
@@ -33,10 +49,11 @@ export function CheapGames() {
       </div>
     </section>
     <div className="container campaign-body">
-      <CampaignShelf id="cheap-game-picks" heading="Cheap games everyone's playing" query="type=game&sort=deals" link="/store/games?sort=deals" />
-      <CampaignShelf heading="Games Under €10" query="type=game&maxPrice=1000&sort=price" link={underTen} />
+      <CampaignShelf id="cheap-game-picks" heading="Cheap games everyone's playing" query="type=game&sort=deals" link="/store/games?sort=deals" mixPlatforms />
+      <CampaignShelf heading="Games Under €10" query="type=game&maxPrice=1000&sort=price" link={underTen} mixPlatforms />
       <CampaignShelf heading="Xbox Games Under €10" query="type=game&platform=Xbox&maxPrice=1000&sort=price" link={`${underTen}&platform=Xbox`} />
       <CampaignShelf heading="Game Points Under €10" query="type=top-up&maxPrice=1000&sort=price" link="/store?type=top-up&maxPrice=1000&sort=price" />
+      <CampaignShelf heading="Nintendo Games Under €10" query="type=game&platform=Nintendo&maxPrice=1000&sort=price" link={`${underTen}&platform=Nintendo`} />
     </div>
   </div>
 }
@@ -53,6 +70,17 @@ export function MobileTopUps() {
       <ol><li>Choose your game</li><li>Pick a denomination</li><li>Compare seller offers</li><li>Try the demo checkout</li></ol>
       <p>This demo delivers sample keys and never asks for your game account details.</p>
     </section>
+    <section className="campaign-shelf topup-faq">
+      <h2>Frequently asked questions</h2>
+      <details className="activation-details">
+        <summary>What is a mobile game top-up?</summary>
+        <p>A top-up adds currency such as PUBG Mobile UC or Free Fire Diamonds to a game account. You can compare denominations here using sample offers.</p>
+      </details>
+      <details className="activation-details">
+        <summary>Will a demo top-up credit my game account?</summary>
+        <p>No. Demo checkout does not send currency to any game account, and the sample key cannot be redeemed.</p>
+      </details>
+    </section>
   </div>
 }
 
@@ -66,8 +94,8 @@ export function GtaCampaign() {
         <div className="gta-intro">
           <h1>Call in sick –</h1>
           <h2><span>GTA VI</span> is here!</h2>
-          <p>Clear your schedule and get ready to head back to Vice City. Compare Grand Theft Auto VI editions for PS5 or browse console gift cards.</p>
-          <a className="button yellow" href="#gta-editions">BUY NOW <ArrowRight size={18} /></a>
+          <p>Head back to Vice City. Compare sample Grand Theft Auto VI editions for PS5 or browse console gift cards. Demo keys are not redeemable.</p>
+          <a className="button yellow" href="#gta-editions">View sample offers <ArrowRight size={18} /></a>
         </div>
         <button type="button" className="gta-trailer" aria-label="Play the Grand Theft Auto VI trailer" onClick={() => {
           trailer.current?.showModal()
@@ -86,7 +114,10 @@ export function GtaCampaign() {
         {editions.data ? <ProductGrid items={editions.data.items} quickActions /> : <LoadState {...editions} label="Loading GTA VI offers…" />}
         <p className="gta-demo-note">Sample editions and offers for the internship demo. Keys are not redeemable.</p>
       </section>
-      <CampaignShelf heading="Buy GTA 6 Xbox version" query="type=gift-card&platform=Xbox" link="/store/gaming-gift-cards?platform=Xbox" />
+      <CampaignShelf heading="PlayStation Store Gift Cards" query="type=gift-card&platform=PlayStation"
+        link="/store/gaming-gift-cards?platform=PlayStation" note="Sample U.S. wallet credit for PlayStation Store purchases." />
+      <CampaignShelf heading="Xbox Gift Cards" query="type=gift-card&platform=Xbox"
+        link="/store/gaming-gift-cards?platform=Xbox" note="Sample U.S. wallet credit for Microsoft Store purchases." />
     </div>
   </div>
 }
@@ -137,7 +168,7 @@ export function AdventCalendar() {
         <Link className="button yellow" to="/game/portal-2#seller-offers">View sample offer <ArrowRight size={17} aria-hidden="true" /></Link>
       </dialog>
       <CampaignShelf heading="Eneba Gift Cards" query="type=gift-card&platform=Eneba" link="/store/eneba-gift-cards" />
-      <CampaignShelf heading="Games Under €10" query="type=game&maxPrice=1000&sort=price" link={underTen} />
+      <CampaignShelf heading="Games Under €10" query="type=game&maxPrice=1000&sort=price" link={underTen} mixPlatforms />
     </div>
   </div>
 }

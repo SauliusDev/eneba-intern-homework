@@ -46,3 +46,25 @@ The additional genre listings use local Steam library covers: [`../covers/227300
 | `advent-campaign.png` (600 × 417 PNG) | Hero artwork on the [Eneba Advent Calendar](https://www.eneba.com/promo/eneba-advent-calendar) |
 | `dawn-campaign.png` (600 × 417 PNG) | Hero artwork on the [Dawn of War IV campaign](https://www.eneba.com/promo/warhammer-game-keys) |
 | `../category-covers/dawn-of-war-iv-steam.jpg` (264 × 352 JPEG) | Cover displayed in the Dawn campaign’s Warhammer 40K games shelf, reused for both demo regions |
+
+## Sample catalog shelves
+
+The platform and region on each demo listing are stored separately from the artwork. The Xbox and Switch listings below use the matching game’s unbranded Steam library art.
+
+| Local cover | Listing/source |
+| --- | --- |
+| `../covers/55100.jpg` | [Homefront Steam library art](https://cdn.cloudflare.steamstatic.com/steam/apps/55100/library_600x900.jpg) |
+| `../covers/20900.jpg` | [The Witcher: Enhanced Edition Director’s Cut Steam library art](https://cdn.cloudflare.steamstatic.com/steam/apps/20900/library_600x900.jpg) |
+| `../covers/570940.jpg` | [Dark Souls: Remastered Steam library art](https://cdn.cloudflare.steamstatic.com/steam/apps/570940/library_600x900.jpg); Xbox listing on [Eneba’s Cheap Games campaign](https://www.eneba.com/promo/cheap-games) |
+| `../covers/1151340.jpg` | [Fallout 76 Steam library art](https://cdn.cloudflare.steamstatic.com/steam/apps/1151340/library_600x900.jpg); Xbox listing on the Cheap Games campaign |
+| `../covers/584400.jpg` | [Sonic Mania Steam library art](https://cdn.cloudflare.steamstatic.com/steam/apps/584400/library_600x900.jpg); Xbox listing on the Cheap Games campaign |
+| `../covers/976730.jpg` | [Halo: The Master Chief Collection Steam library art](https://cdn.cloudflare.steamstatic.com/steam/apps/976730/library_600x900.jpg); Xbox listing on the Cheap Games campaign |
+| `../covers/945360.jpg` | [Among Us Steam library art](https://cdn.cloudflare.steamstatic.com/steam/apps/945360/library_600x900.jpg); [Switch listing](https://www.nintendo.com/us/store/products/among-us-switch/) |
+| `../covers/2187290.jpg` | [Wall World Steam library art](https://cdn.cloudflare.steamstatic.com/steam/apps/2187290/library_600x900.jpg); [Switch listing](https://www.nintendo.com/us/store/products/wall-world-switch/) |
+| `../covers/1055540.jpg` | [A Short Hike Steam library art](https://cdn.cloudflare.steamstatic.com/steam/apps/1055540/library_600x900.jpg); [Switch listing](https://www.nintendo.com/us/store/products/a-short-hike-switch/) |
+| `../covers/360740.jpg` | [Downwell Steam library art](https://cdn.cloudflare.steamstatic.com/steam/apps/360740/library_600x900.jpg); [Switch listing](https://www.nintendo.com/us/store/products/downwell-switch/) |
+| `../covers/1794680.jpg` | [Vampire Survivors Steam library art](https://cdn.cloudflare.steamstatic.com/steam/apps/1794680/library_600x900.jpg); [Switch listing](https://www.nintendo.com/us/store/products/vampire-survivors-switch/) |
+| `../category-covers/pubg-mobile-uc.jpg` | [PUBG Mobile listing on Google Play](https://play.google.com/store/apps/details?id=com.tencent.ig); the 60 UC denomination appears on Eneba’s Cheap Games campaign |
+| `../category-covers/roblox-robux.jpg` | [Roblox Robux artwork](https://products.eneba.games/resized-products/-fvTAnx8EOAChoQjUIE0cbZbmAprig22rzwXEgkdb9s_350x200_1x-0.jpg) from the [Eneba mobile top-up catalog](https://www.eneba.com/top-up-games) |
+
+The PlayStation and Xbox wallet-credit denominations reuse the existing platform artwork; neither cover shows a specific amount.
