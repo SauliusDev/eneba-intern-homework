@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"database/sql"
 	"errors"
 	"net/http"
@@ -19,6 +20,7 @@ type productShelf struct {
 }
 
 const shelfSize = 5
+const recommendationSize = 2 * shelfSize
 
 func (a *app) homeSection(versioned bool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -33,14 +35,19 @@ func (a *app) homeSection(versioned bool) http.HandlerFunc {
 			internalError(w, err)
 			return
 		}
-		page := 1
-		if productType == "game" {
-			// Keep this curated shelf on the second page of popular games.
-			page = 2
+		var items []product
+		if productType == "game" && versioned {
+			items, err = a.topGames(r.Context())
+		} else {
+			page := 1
+			if productType == "game" {
+				// The legacy Top games route still returns page two.
+				page = 2
+			}
+			items, _, err = a.products(r.Context(), filters{
+				productType: productType, sort: "popular", maxPrice: -1, page: page, pageSize: shelfSize,
+			})
 		}
-		items, _, err := a.products(r.Context(), filters{
-			productType: productType, sort: "popular", maxPrice: -1, page: page, pageSize: shelfSize,
-		})
 		if err != nil {
 			internalError(w, err)
 			return
@@ -55,11 +62,27 @@ func (a *app) homeSection(versioned bool) http.HandlerFunc {
 	}
 }
 
+func (a *app) topGames(ctx context.Context) ([]product, error) {
+	// Rank both recommendation rows and the offered games in the same snapshot.
+	// Recommended games backfill the shelf after other games in popularity order.
+	rows, err := a.db.QueryContext(ctx, `WITH recommended AS (
+		SELECT p.slug`+productFrom+`ORDER BY `+recommendedOrder+` LIMIT $1
+	)
+	SELECT `+productColumns+productFrom+`
+	LEFT JOIN recommended ON recommended.slug = p.slug
+	WHERE p.type = 'game'
+	ORDER BY (recommended.slug IS NOT NULL), `+popularOrder+` LIMIT $2`, recommendationSize, shelfSize)
+	if err != nil {
+		return nil, err
+	}
+	return scanProducts(rows)
+}
+
 func (a *app) homeProducts(title, sort, actionURL string, expandable bool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		limit := shelfSize
 		if expandable {
-			limit += shelfSize
+			limit = recommendationSize
 		}
 		items, _, err := a.products(r.Context(), filters{sort: sort, maxPrice: -1, page: 1, pageSize: limit})
 		if err != nil {

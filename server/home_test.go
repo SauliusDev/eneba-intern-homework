@@ -129,3 +129,85 @@ func TestHomeCatalogMetadataAndRecommendationExpansion(t *testing.T) {
 		t.Errorf("legacy genres must return an empty array: %+v", items)
 	}
 }
+
+func TestHomeTopGamesPrefersGamesOutsideRecommendations(t *testing.T) {
+	ctx, db := seededTestDatabase(t)
+	application := &app{db: db}
+	handler := application.routes(nil)
+
+	for _, fixture := range []struct {
+		name         string
+		offeredGames int
+		shelfCount   int
+		overlap      int
+	}{
+		{"seeded", -1, 5, 0},
+		{"mixed backfill", 12, 5, 2},
+		{"exactly five", 5, 5, 5},
+		{"one game", 1, 1, 1},
+		{"no games", 0, 0, 0},
+	} {
+		t.Run(fixture.name, func(t *testing.T) {
+			if fixture.offeredGames >= 0 {
+				// Keep one recommended gift card in stock even when no games remain.
+				_, err := db.ExecContext(ctx, `DELETE FROM offers WHERE product_id NOT IN (
+					SELECT p.id FROM products p WHERE p.type = 'game'
+						AND EXISTS (SELECT 1 FROM offers o WHERE o.product_id = p.id)
+					ORDER BY p.sales_rank, p.id LIMIT $1
+				) AND product_id <> (SELECT id FROM products WHERE slug = 'xbox-gift-card-25-usd')`, fixture.offeredGames)
+				if err != nil {
+					t.Fatal(err)
+				}
+			}
+
+			recommended := readHomeResponse[productShelf](t, handler, "v1/best-sellers")
+			recommendations := append(recommended.Items, recommended.MoreItems...)
+			if len(recommendations) == 0 {
+				t.Fatal("fixture unexpectedly has no recommendations")
+			}
+			inRecommendations := make(map[string]bool, len(recommendations))
+			for _, item := range recommendations {
+				inRecommendations[item.Slug] = true
+			}
+			popular, total, err := application.products(ctx, filters{productType: "game", sort: "popular", maxPrice: -1, page: 1, pageSize: 20})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if fixture.offeredGames >= 0 && total != fixture.offeredGames {
+				t.Fatalf("fixture has %d games, want %d", total, fixture.offeredGames)
+			}
+			fresh := make([]string, 0, len(popular))
+			var backfill []string
+			for _, item := range popular {
+				if inRecommendations[item.Slug] {
+					backfill = append(backfill, item.Slug)
+				} else {
+					fresh = append(fresh, item.Slug)
+				}
+			}
+			want := append(fresh, backfill...)[:fixture.shelfCount]
+
+			shelf := readHomeResponse[productShelf](t, handler, "v1/section/game")
+			got := make([]string, 0, len(shelf.Items))
+			overlap := 0
+			for _, item := range shelf.Items {
+				if item.Type != "game" || item.Href != "/game/"+item.Slug {
+					t.Errorf("invalid versioned shelf item: %+v", item)
+				}
+				if inRecommendations[item.Slug] {
+					overlap++
+				}
+				got = append(got, item.Slug)
+			}
+			if shelf.Items == nil || !reflect.DeepEqual(got, want) || overlap != fixture.overlap {
+				t.Errorf("versioned Top games: got %v (%d recommended), want %v (%d recommended)", got, overlap, want, fixture.overlap)
+			}
+
+			legacy := readHomeResponse[productShelf](t, handler, "section/game")
+			oldPage := popular[min(5, len(popular)):min(10, len(popular))]
+			if !reflect.DeepEqual(legacy.Items, oldPage) {
+				t.Errorf("legacy Top games no longer matches page two: %v vs %v", legacy.Items, oldPage)
+			}
+		})
+	}
+}

@@ -78,16 +78,19 @@ var storefrontGenres = []struct {
 const genreCondition = `(COALESCE(cardinality($1::text[]), 0) = 0 OR
 	(p.type = 'game' AND (lower(p.genre) = ANY($1) OR p.slug = ANY($1))))`
 
-var sortSQL = map[string]string{
-	"popular": "p.sales_rank, p.id",
-	"recommended": `CASE p.slug
+const popularOrder = "p.sales_rank, p.id"
+const recommendedOrder = `CASE p.slug
 		WHEN 'fortnite-1000-vbucks' THEN 1 WHEN 'xbox-gift-card-25-usd' THEN 2
 		WHEN 'elden-ring' THEN 3 WHEN 'steam-wallet-10-usd' THEN 4
-		WHEN 'cyberpunk-2077' THEN 5 ELSE 6 END, p.sales_rank, p.id`,
-	"deals": `CASE WHEN NOT ` + noComparisonPrice + ` THEN (p.retail_cents - stock.price)::numeric / p.retail_cents END DESC NULLS LAST, p.sales_rank, p.id`,
-	"price": "stock.price, p.sales_rank, p.id",
-	"high":  "stock.price DESC, p.sales_rank, p.id",
-	"name":  "lower(p.title), p.id",
+		WHEN 'cyberpunk-2077' THEN 5 ELSE 6 END, ` + popularOrder
+
+var sortSQL = map[string]string{
+	"popular":     popularOrder,
+	"recommended": recommendedOrder,
+	"deals":       `CASE WHEN NOT ` + noComparisonPrice + ` THEN (p.retail_cents - stock.price)::numeric / p.retail_cents END DESC NULLS LAST, p.sales_rank, p.id`,
+	"price":       "stock.price, p.sales_rank, p.id",
+	"high":        "stock.price DESC, p.sales_rank, p.id",
+	"name":        "lower(p.title), p.id",
 }
 
 func (a *app) products(ctx context.Context, f filters) ([]product, int, error) {
@@ -114,24 +117,32 @@ func (a *app) products(ctx context.Context, f filters) ([]product, int, error) {
 	if err := tx.QueryRowContext(ctx, `SELECT count(*)`+productFrom+where, args...).Scan(&total); err != nil {
 		return nil, 0, err
 	}
-	items := make([]product, 0)
 	rows, err := tx.QueryContext(ctx, `SELECT `+productColumns+productFrom+where+` ORDER BY `+order+
 		` LIMIT $7 OFFSET $8`, append(args, f.pageSize, (f.page-1)*f.pageSize)...)
 	if err != nil {
 		return nil, 0, err
 	}
+	items, err := scanProducts(rows)
+	if err != nil {
+		return nil, 0, err
+	}
+	return items, total, tx.Commit()
+}
+
+func scanProducts(rows *sql.Rows) ([]product, error) {
 	defer rows.Close()
+	items := make([]product, 0)
 	for rows.Next() {
 		var item product
 		if err := scanProduct(rows, &item); err != nil {
-			return nil, 0, err
+			return nil, err
 		}
 		items = append(items, item)
 	}
 	if err := rows.Err(); err != nil {
-		return nil, 0, err
+		return nil, err
 	}
-	return items, total, tx.Commit()
+	return items, nil
 }
 
 func (a *app) catalog(w http.ResponseWriter, r *http.Request) {
