@@ -57,7 +57,7 @@ function Footer() {
     ['Facebook', 'https://www.facebook.com/enebaglobal/'],
     ['Instagram', 'https://www.instagram.com/enebagames/'],
     ['Discord', 'https://discord.gg/enebagames'],
-    ['YouTube', 'https://www.youtube.com/@EnebaGames'],
+    ['Reddit', 'https://www.reddit.com/r/Enebagames/'],
     ['X', 'https://x.com/eneba_games'],
   ]
   return <footer className="site-footer">
@@ -70,7 +70,7 @@ function Footer() {
       <nav aria-label="Official Eneba resources">
         <h2>Official Eneba</h2>
         <a href="https://www.eneba.com/support">Help center <ArrowUpRight size={14} /></a>
-        <a href="https://www.eneba.com/#newsletter">Get personalized game deals <ArrowUpRight size={14} /></a>
+        <a href="https://www.eneba.com/#:~:text=Get%20personalized%20game%20deals">Get personalized game deals <ArrowUpRight size={14} /></a>
         <a href="https://www.trustpilot.com/review/eneba.com">Eneba reviews on Trustpilot <ArrowUpRight size={14} /></a>
         <a href="https://www.eneba.com/about-us">About Eneba <ArrowUpRight size={14} /></a>
       </nav>
