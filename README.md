@@ -4,6 +4,12 @@ An independent demo marketplace with 84 seeded listings across games, gift cards
 
 [Open the public marketplace demo](https://marketplace-production-599fa002.up.railway.app)
 
+## Assignment materials
+
+- [Assignment PDF](_workspace/Eneba%20Internship%20Assignment.pdf)
+- [Implementation and verification plan](docs/superpowers/plans/2026-12-07-eneba-storefront-parity.md)
+- Agent conversation: [Markdown](_workspace/agent-chat.md), [readable JSON](_workspace/agent-chat.json), and [sanitized native OpenCode export](_workspace/opencode-session.sanitized.json)
+
 ## Run locally
 
 Requires Go 1.25+, Node 22 (22.12+), and a Postgres database with permission to enable `pg_trgm`. Use a separate database for the demo; the Go process applies its schema and seed data transactionally on startup.

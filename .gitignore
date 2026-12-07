@@ -3,5 +3,9 @@ dist/
 .env
 .env.*
 !.env.example
-/_workspace/
+/_workspace/*
+!/_workspace/Eneba Internship Assignment.pdf
+!/_workspace/agent-chat.md
+!/_workspace/agent-chat.json
+!/_workspace/opencode-session.sanitized.json
 .DS_Store
