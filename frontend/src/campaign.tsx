@@ -105,8 +105,8 @@ export function AdventCalendar() {
       <section className="seasonal-hero">
         <div className="seasonal-copy">
           <h1>Advent drops:</h1>
-          <p className="seasonal-subtitle">New deal <strong>every day</strong>!</p>
-          <p className="advent-callout"><strong>24 days of deals.</strong> Open the featured door to see how an Advent offer looks in this demo.</p>
+          <p className="seasonal-subtitle">One featured <strong>demo deal</strong></p>
+          <p className="advent-callout"><strong>24 calendar doors.</strong> Only day {demoDay} opens. Behind it is a sample Advent offer from the demo catalog.</p>
           <p>Gift shopping? Pick an Eneba Gift Card for the gamer on your list, or browse games under €10 for friends and family.</p>
           <p><strong>Demo day {demoDay}</strong> · Sample offer only</p>
           <button type="button" className="button yellow seasonal-cta" onClick={event => openDeal(event.currentTarget)}>Find deal</button>

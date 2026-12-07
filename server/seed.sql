@@ -43,13 +43,6 @@ INSERT INTO sellers (name, rating) VALUES
     ('Pixel Vault', 99), ('Key Arcade', 98), ('Game Harbor', 97), ('Level Up Keys', 96)
 ON CONFLICT (name) DO NOTHING;
 
-INSERT INTO offers (product_id, seller_id, price_cents)
-SELECT p.id, s.id, greatest(199, p.retail_cents * (25 + (p.sales_rank * 17 % 54)) / 100) + ((s.id + p.sales_rank) % 4) * 125
-FROM products p CROSS JOIN sellers s
-WHERE p.type = 'game' AND (s.name <> 'Level Up Keys' OR p.sales_rank % 2 = 0)
-ORDER BY s.id, p.id
-ON CONFLICT (product_id, seller_id) DO NOTHING;
-
 INSERT INTO categories (type, label, shelf_title, artwork, display_order) VALUES
     ('game', 'Games', 'Top games', '/covers/1245620.jpg', 1),
     ('gift-card', 'Gift cards', 'Best selling gift cards', '/category-covers/playstation-store.jpg', 2),
@@ -130,11 +123,20 @@ FROM (VALUES
 ) AS catalog(slug,type,title,platform,region,genre,description,cover,retail,rank)
 ON CONFLICT (slug) DO NOTHING;
 
+-- Sample campaign editions use the same near-retail pricing as non-game products.
+WITH priced_products AS (
+    SELECT id, retail_cents, sales_rank,
+           type <> 'game' OR slug LIKE 'gta-vi-ps5-%' OR slug LIKE 'dawn-of-war-iv-%' AS near_retail
+    FROM products
+)
 INSERT INTO offers (product_id, seller_id, price_cents)
-SELECT p.id, s.id, p.retail_cents * (90 + (p.sales_rank + s.id) % 10) / 100
-FROM products p CROSS JOIN sellers s
-WHERE (p.type <> 'game' OR p.slug LIKE 'gta-vi-ps5-%' OR p.slug LIKE 'dawn-of-war-iv-%') AND (s.name <> 'Level Up Keys' OR p.sales_rank % 2 = 0)
-ORDER BY s.id, p.id
+SELECT p.id, s.id,
+       CASE WHEN p.near_retail THEN p.retail_cents * (90 + (p.sales_rank + s.id) % 10) / 100
+            ELSE greatest(199, p.retail_cents * (25 + (p.sales_rank * 17 % 54)) / 100) + ((s.id + p.sales_rank) % 4) * 125
+       END
+FROM priced_products p CROSS JOIN sellers s
+WHERE s.name <> 'Level Up Keys' OR p.sales_rank % 2 = 0
+ORDER BY p.near_retail, s.id, p.id
 ON CONFLICT (product_id, seller_id) DO NOTHING;
 
 INSERT INTO promotions (id, eyebrow, headline, description, artwork, preview_artwork, action_label, action_url)
