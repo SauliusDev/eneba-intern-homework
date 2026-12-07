@@ -130,11 +130,10 @@ func (a *app) products(ctx context.Context, f filters) ([]product, int, error) {
 }
 
 func (a *app) catalog(w http.ResponseWriter, r *http.Request) {
-	matches, ok := catalogGenre(w, r)
+	q, matches, ok := catalogQuery(w, r)
 	if !ok {
 		return
 	}
-	q := r.URL.Query()
 	f := filters{
 		query: strings.ToLower(strings.TrimSpace(q.Get("q"))), platform: q.Get("platform"),
 		region: q.Get("region"), sort: q.Get("sort"), productType: q.Get("type"), maxPrice: -1, page: 1, pageSize: 12,
@@ -163,13 +162,13 @@ func (a *app) catalog(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *app) catalogFacets(w http.ResponseWriter, r *http.Request) {
-	matches, ok := catalogGenre(w, r)
+	q, matches, ok := catalogQuery(w, r)
 	if !ok {
 		return
 	}
 	rows, err := a.db.QueryContext(r.Context(), `SELECT DISTINCT p.platform, p.region`+productFrom+
 		` WHERE `+genreCondition+` AND ($2 = '' OR p.type = $2) AND ($3 = '' OR p.platform = $3)
-		ORDER BY p.platform, p.region`, matches, r.URL.Query().Get("type"), r.URL.Query().Get("platform"))
+		ORDER BY p.platform, p.region`, matches, q.Get("type"), q.Get("platform"))
 	if err != nil {
 		internalError(w, err)
 		return

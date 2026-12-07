@@ -1,19 +1,26 @@
 package main
 
-import "net/http"
+import (
+	"net/http"
+	"net/url"
+)
 
-func catalogGenre(w http.ResponseWriter, r *http.Request) ([]string, bool) {
-	query := r.URL.Query()
+func catalogQuery(w http.ResponseWriter, r *http.Request) (url.Values, []string, bool) {
+	query, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "Invalid query parameters.")
+		return nil, nil, false
+	}
 	if !query.Has("genre") {
-		return nil, true
+		return query, nil, true
 	}
 	for _, item := range storefrontGenres {
 		if item.slug == query.Get("genre") {
-			return item.matches, true
+			return query, item.matches, true
 		}
 	}
 	writeError(w, http.StatusNotFound, "Genre not found.")
-	return nil, false
+	return nil, nil, false
 }
 
 func (a *app) homeGenres(w http.ResponseWriter, r *http.Request) {

@@ -123,20 +123,27 @@ function LinkRail({ section, title, all }: { section: string; title?: string; al
 }
 
 function Directory() {
+  const initialTileCount = 7
   const result = useResource<Genre[]>('/home/genres')
   const [expanded, setExpanded] = useState(false)
+  const firstRevealedTile = useRef<HTMLAnchorElement>(null)
   const items = result.data ?? []
+  useEffect(() => {
+    if (expanded) firstRevealedTile.current?.focus()
+  }, [expanded])
+
   return <section className="home-shelf" aria-labelledby="home-genres-title">
     <div className="home-shelf-heading"><h2 id="home-genres-title">Categories</h2></div>
     {!result.data && <LoadState {...result} label="Loading categories…" />}
     <div className="home-directory" id="home-genres">
-      {(expanded ? items : items.slice(0, 7)).map(item => <Link key={item.slug} to={`/category/${item.slug}`}>
+      {(expanded ? items : items.slice(0, initialTileCount)).map((item, index) => <Link key={item.slug} to={`/category/${item.slug}`}
+        ref={index === initialTileCount ? firstRevealedTile : undefined}>
         <span>{item.count}<span className="sr-only"> {item.count === 1 ? 'listing' : 'listings'}</span></span>
         <img src={`/eneba-home/genres/${item.slug}.svg`} alt="" width="40" height="40" loading="lazy" />
         <span>{item.label}</span>
       </Link>)}
     </div>
-    {items.length > 7 && <div className="home-show-all"><button className="button outline" type="button" aria-expanded={expanded} aria-controls="home-genres" onClick={() => setExpanded(!expanded)}>{expanded ? 'Show less' : 'Load more'}</button></div>}
+    {items.length > initialTileCount && <div className="home-show-all"><button className="button outline" type="button" aria-expanded={expanded} aria-controls="home-genres" onClick={() => setExpanded(!expanded)}>{expanded ? 'Show less' : 'Load more'}</button></div>}
   </section>
 }
 
