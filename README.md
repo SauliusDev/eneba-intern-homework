@@ -1,6 +1,6 @@
 # Eneba internship marketplace
 
-An independent demo marketplace with 62 seeded listings across games, gift cards, top ups, DLC, and software. It has four sample sellers, EUR pricing, and Stripe Sandbox checkout. Prices, seller ratings, and digital keys are demo data.
+An independent demo marketplace with 84 seeded listings across games, gift cards, top ups, DLC, and software. It has four sample sellers, EUR pricing, and Stripe Sandbox checkout. Prices, seller ratings, and digital keys are demo data.
 
 [Open the public marketplace demo](https://marketplace-production-599fa002.up.railway.app)
 
@@ -35,7 +35,7 @@ Open `http://localhost:5173` using that exact hostname and port, or set `PUBLIC_
 ## Architecture
 
 - React + TypeScript presents `/`, `/store`, `/game/:slug`, `/cart`, `/checkout`, and `/orders`. Search and filters share URL query parameters. The cart stores offer IDs locally; the API calculates all prices.
-- Go serves the built frontend and `/api` from one origin. Three independent endpoints load the homepage promotion, best sellers, and deals. Catalog search gives exact and partial names priority and uses `pg_trgm` word similarity to catch typos.
+- Go serves the built frontend, its bundled artwork, and `/api` from one origin. The homepage fetches its banner, recommendations, product shelves, genre tiles, and link groups from separate endpoints under `/api/home/v1`. Catalog search gives exact and partial names priority and uses `pg_trgm` word similarity to catch typos.
 - Postgres relates products, sellers, offers, orders, and order items. A simulated purchase checks the quoted total, snapshots the purchased offer, and issues unique demo keys inside one transaction. Repeating the same checkout request returns the same order and keys. Go verifies Clerk session signatures, issuer, expiry, and authorized party; order reads are scoped to the signed-in buyer.
 - Stripe checkout snapshots the server-priced offers before redirecting. The return page waits for a signed Sandbox webhook, which must match the saved session, currency and amount. Fulfillment and key delivery are atomic; repeating the webhook cannot issue another order.
 
