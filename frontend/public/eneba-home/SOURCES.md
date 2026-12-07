@@ -68,3 +68,5 @@ The platform and region on each demo listing are stored separately from the artw
 | `../category-covers/roblox-robux.jpg` | [Roblox Robux artwork](https://products.eneba.games/resized-products/-fvTAnx8EOAChoQjUIE0cbZbmAprig22rzwXEgkdb9s_350x200_1x-0.jpg) from the [Eneba mobile top-up catalog](https://www.eneba.com/top-up-games) |
 
 The PlayStation and Xbox wallet-credit denominations reuse the existing platform artwork; neither cover shows a specific amount.
+
+The Xbox references above establish platform availability for the named games. The demo’s Global labels do not establish real activation regions for those Xbox products. Roblox artwork is generic brand art; the demo’s 400 Robux denomination and Global region are illustrative and do not identify a verified live SKU.

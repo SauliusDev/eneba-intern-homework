@@ -9,6 +9,7 @@ export type Product = {
   description: string
   artwork: string
   retailCents: number
+  hideComparisonPrice?: boolean
   priceCents: number
   offerCount: number
   bestOfferId: number

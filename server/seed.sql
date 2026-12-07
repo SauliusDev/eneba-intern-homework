@@ -38,17 +38,19 @@ FROM (VALUES
  ('civilization-v','Sid Meier’s Civilization V','Steam','Global','Strategy','Guide a civilization through diplomacy, discovery, and expansion.',8930,2999,131),
  ('homefront','Homefront','Steam','Global','Shooter','Follow the resistance through the story campaign of this first-person shooter.',55100,999,132),
  ('witcher-enhanced','The Witcher: Enhanced Edition Director’s Cut','Steam','Global','Action RPG','Play the original story of Geralt of Rivia.',20900,999,133),
- ('dark-souls-remastered-xbox','Dark Souls: Remastered','Xbox','Global','Action RPG','Return to Lordran in the remastered original Dark Souls for Xbox One.',570940,3999,136),
- ('fallout-76-xbox','Fallout 76','Xbox','Global','Action RPG','Explore Appalachia with other vault dwellers in this online RPG for Xbox One.',1151340,3999,137),
- ('sonic-mania-xbox','Sonic Mania','Xbox','Global','Platformer','Race through new and familiar levels as Sonic, Tails, or Knuckles on Xbox One.',584400,1999,138),
- ('halo-master-chief-collection-xbox','Halo: The Master Chief Collection','Xbox','Global','Shooter','Play six Halo campaigns and their multiplayer modes in one collection for Xbox One.',976730,3999,139),
+ ('dark-souls-remastered-xbox','Dark Souls: Remastered','Xbox','Global','Action RPG','Return to Lordran in the remastered original Dark Souls for Xbox One. The Global region is illustrative for this demo.',570940,3999,136),
+ ('fallout-76-xbox','Fallout 76','Xbox','Global','Action RPG','Explore Appalachia with other vault dwellers in this online RPG for Xbox One. The Global region is illustrative for this demo.',1151340,3999,137),
+ ('sonic-mania-xbox','Sonic Mania','Xbox','Global','Platformer','Race through new and familiar levels as Sonic, Tails, or Knuckles on Xbox One. The Global region is illustrative for this demo.',584400,1999,138),
+ ('halo-master-chief-collection-xbox','Halo: The Master Chief Collection','Xbox','Global','Shooter','Play six Halo campaigns and their multiplayer modes in one collection for Xbox One. The Global region is illustrative for this demo.',976730,3999,139),
  ('among-us-switch','Among Us','Nintendo','North America','Social deduction','Finish your tasks or find the impostors in the Nintendo Switch edition.',945360,499,140),
  ('wall-world-switch','Wall World','Nintendo','North America','Survival','Mine resources and defend your moving base on Nintendo Switch.',2187290,699,141),
  ('a-short-hike-switch','A Short Hike','Nintendo','North America','Adventure','Climb, glide, and explore Hawk Peak on Nintendo Switch.',1055540,799,142),
  ('downwell-switch','Downwell','Nintendo','North America','Action','Descend a well and time your Gunboots shots in this action game for Nintendo Switch.',360740,299,143),
  ('vampire-survivors-switch','Vampire Survivors','Nintendo','North America','Roguelike','Build a loadout and outlast enemy waves in the Nintendo Switch edition.',1794680,499,144)
 ) AS catalog(slug,title,platform,region,genre,description,app,retail,rank)
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (slug) DO UPDATE SET description = EXCLUDED.description
+WHERE products.slug IN ('dark-souls-remastered-xbox', 'fallout-76-xbox', 'sonic-mania-xbox', 'halo-master-chief-collection-xbox')
+  AND products.description IS DISTINCT FROM EXCLUDED.description;
 
 INSERT INTO sellers (name, rating) VALUES
     ('Pixel Vault', 99), ('Key Arcade', 98), ('Game Harbor', 97), ('Level Up Keys', 96)
@@ -67,23 +69,23 @@ WHERE categories.label IS DISTINCT FROM EXCLUDED.label OR categories.shelf_title
 INSERT INTO products (slug, type, title, platform, region, genre, description, artwork, retail_cents, sales_rank)
 SELECT slug, type, title, platform, region, genre, description, '/category-covers/' || cover, retail, rank
 FROM (VALUES
-    ('playstation-store-25-usd', 'gift-card', 'PlayStation Store Gift Card $25', 'PlayStation', 'North America', 'Wallet credit',
+     ('playstation-store-25-usd', 'gift-card', 'PlayStation Store Gift Card $25', 'PlayStation', 'United States', 'Wallet credit',
      'Add $25 to a U.S. PlayStation Store wallet to pick up games, add-ons, and more.', 'playstation-store.jpg', 2500, 101),
     ('steam-wallet-10-usd', 'gift-card', 'Steam Wallet Gift Card $10', 'Steam', 'North America', 'Wallet credit',
      'Add $10 to a U.S. Steam Wallet for purchases in the Steam store.', 'steam-wallet.jpg', 1000, 102),
-    ('xbox-gift-card-25-usd', 'gift-card', 'Xbox Gift Card $25', 'Xbox', 'North America', 'Wallet credit',
+     ('xbox-gift-card-25-usd', 'gift-card', 'Xbox Gift Card $25', 'Xbox', 'United States', 'Wallet credit',
      'Add $25 to a U.S. Microsoft account for Xbox games, add-ons, and other eligible purchases.', 'xbox-gift-card.jpg', 2500, 103),
     ('nintendo-eshop-20-usd', 'gift-card', 'Nintendo eShop Gift Card $20', 'Nintendo', 'North America', 'Wallet credit',
      'Add $20 to a U.S. Nintendo eShop account for digital games and add-ons.', 'nintendo-eshop.jpg', 2000, 104),
      ('apple-gift-card-25-usd', 'gift-card', 'Apple Gift Card $25', 'Apple', 'North America', 'Wallet credit',
       'Add $25 to a U.S. Apple Account balance for eligible Apple purchases and subscriptions.', 'apple-gift-card.jpg', 2500, 105),
-     ('playstation-store-50-usd', 'gift-card', 'PlayStation Store Gift Card $50', 'PlayStation', 'North America', 'Wallet credit',
+     ('playstation-store-50-usd', 'gift-card', 'PlayStation Store Gift Card $50', 'PlayStation', 'United States', 'Wallet credit',
       'Sample $50 credit for a U.S. PlayStation Store wallet.', 'playstation-store.jpg', 5000, 145),
-     ('playstation-store-100-usd', 'gift-card', 'PlayStation Store Gift Card $100', 'PlayStation', 'North America', 'Wallet credit',
+     ('playstation-store-100-usd', 'gift-card', 'PlayStation Store Gift Card $100', 'PlayStation', 'United States', 'Wallet credit',
       'Sample $100 credit for a U.S. PlayStation Store wallet.', 'playstation-store.jpg', 10000, 146),
-     ('xbox-gift-card-50-usd', 'gift-card', 'Xbox Gift Card $50', 'Xbox', 'North America', 'Wallet credit',
+     ('xbox-gift-card-50-usd', 'gift-card', 'Xbox Gift Card $50', 'Xbox', 'United States', 'Wallet credit',
       'Sample $50 credit for a U.S. Microsoft account.', 'xbox-gift-card.jpg', 5000, 147),
-     ('xbox-gift-card-100-usd', 'gift-card', 'Xbox Gift Card $100', 'Xbox', 'North America', 'Wallet credit',
+     ('xbox-gift-card-100-usd', 'gift-card', 'Xbox Gift Card $100', 'Xbox', 'United States', 'Wallet credit',
       'Sample $100 credit for a U.S. Microsoft account.', 'xbox-gift-card.jpg', 10000, 148),
     ('shadow-of-the-erdtree', 'dlc', 'ELDEN RING: Shadow of the Erdtree', 'Steam', 'Global', 'Expansion',
      'Journey to the Land of Shadow and uncover Miquella’s story. Requires the ELDEN RING base game.', 'shadow-of-the-erdtree.jpg', 3999, 106),
@@ -124,7 +126,7 @@ FROM (VALUES
       ('pubg-mobile-60-uc', 'top-up', 'PUBG Mobile: 60 UC', 'PUBG Mobile', 'Global', 'In-game currency',
        'Compare sample offers for 60 UC in PUBG Mobile. No game account is required.', 'pubg-mobile-uc.jpg', 199, 100),
       ('roblox-400-robux', 'top-up', 'Roblox: 400 Robux', 'Roblox', 'Global', 'In-game currency',
-       'Compare sample offers for 400 Robux. The demo does not credit a Roblox account.', 'roblox-robux.jpg', 599, 101),
+       'The 400 Robux denomination and Global region are illustrative demo values. The demo does not credit a Roblox account.', 'roblox-robux.jpg', 599, 101),
      ('eneba-gift-card-5-eur', 'gift-card', 'Eneba Gift Card €5', 'Eneba', 'Global', 'Wallet credit',
       'A €5 example of Eneba Wallet credit. The demo supplies a sample code only.', 'eneba-gift-5.png', 500, 121),
      ('eneba-gift-card-10-eur', 'gift-card', 'Eneba Gift Card €10', 'Eneba', 'Global', 'Wallet credit',
@@ -144,7 +146,10 @@ FROM (VALUES
      ('dawn-of-war-iv-steam-europe', 'game', 'Warhammer 40,000: Dawn of War IV – Europe', 'Steam', 'Europe', 'Strategy',
       'Compare sample European Steam offers for Dawn of War IV. Demo keys are not redeemable.', 'dawn-of-war-iv-steam.jpg', 5999, 135)
 ) AS catalog(slug,type,title,platform,region,genre,description,cover,retail,rank)
-ON CONFLICT (slug) DO NOTHING;
+ON CONFLICT (slug) DO UPDATE SET region = EXCLUDED.region, description = EXCLUDED.description
+WHERE products.slug IN ('playstation-store-25-usd', 'playstation-store-50-usd', 'playstation-store-100-usd',
+                       'xbox-gift-card-25-usd', 'xbox-gift-card-50-usd', 'xbox-gift-card-100-usd', 'roblox-400-robux')
+  AND (products.region, products.description) IS DISTINCT FROM (EXCLUDED.region, EXCLUDED.description);
 
 -- Sample campaign editions use the same near-retail pricing as non-game products.
 WITH xbox_campaign_prices(slug, base_price) AS (

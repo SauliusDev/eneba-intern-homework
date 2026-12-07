@@ -11,22 +11,26 @@ import (
 )
 
 type product struct {
-	Slug        string `json:"slug"`
-	Type        string `json:"type"`
-	Title       string `json:"title"`
-	Platform    string `json:"platform"`
-	Region      string `json:"region"`
-	Genre       string `json:"genre"`
-	Description string `json:"description"`
-	Artwork     string `json:"artwork"`
-	Retail      int    `json:"retailCents"`
-	Price       int    `json:"priceCents"`
-	OfferCount  int    `json:"offerCount"`
-	BestOfferID int64  `json:"bestOfferId"`
+	Slug                string `json:"slug"`
+	Type                string `json:"type"`
+	Title               string `json:"title"`
+	Platform            string `json:"platform"`
+	Region              string `json:"region"`
+	Genre               string `json:"genre"`
+	Description         string `json:"description"`
+	Artwork             string `json:"artwork"`
+	Retail              int    `json:"retailCents"`
+	Price               int    `json:"priceCents"`
+	OfferCount          int    `json:"offerCount"`
+	BestOfferID         int64  `json:"bestOfferId"`
+	HideComparisonPrice bool   `json:"hideComparisonPrice,omitempty"`
 }
 
+// USD wallet denominations are used to seed sample offers, not as EUR comparison prices.
+const noComparisonPrice = `(p.type = 'gift-card' AND p.genre = 'Wallet credit' AND p.slug LIKE '%-usd')`
+
 const productColumns = `p.slug, p.type, p.title, p.platform, p.region, p.genre, p.description, p.artwork,
-	p.retail_cents, stock.price, stock.offer_count, stock.best_offer_id`
+	p.retail_cents, stock.price, stock.offer_count, stock.best_offer_id, ` + noComparisonPrice
 const productFrom = ` FROM products p
 	CROSS JOIN LATERAL (
 		SELECT price_cents AS price, id AS best_offer_id, count(*) OVER () AS offer_count
@@ -37,7 +41,8 @@ type scanner interface{ Scan(...any) error }
 
 func scanProduct(row scanner, value *product) error {
 	return row.Scan(&value.Slug, &value.Type, &value.Title, &value.Platform, &value.Region, &value.Genre,
-		&value.Description, &value.Artwork, &value.Retail, &value.Price, &value.OfferCount, &value.BestOfferID)
+		&value.Description, &value.Artwork, &value.Retail, &value.Price, &value.OfferCount, &value.BestOfferID,
+		&value.HideComparisonPrice)
 }
 
 type filters struct {
@@ -79,7 +84,7 @@ var sortSQL = map[string]string{
 		WHEN 'fortnite-1000-vbucks' THEN 1 WHEN 'xbox-gift-card-25-usd' THEN 2
 		WHEN 'elden-ring' THEN 3 WHEN 'steam-wallet-10-usd' THEN 4
 		WHEN 'cyberpunk-2077' THEN 5 ELSE 6 END, p.sales_rank, p.id`,
-	"deals": "(p.retail_cents - stock.price)::numeric / p.retail_cents DESC, p.sales_rank, p.id",
+	"deals": `CASE WHEN NOT ` + noComparisonPrice + ` THEN (p.retail_cents - stock.price)::numeric / p.retail_cents END DESC NULLS LAST, p.sales_rank, p.id`,
 	"price": "stock.price, p.sales_rank, p.id",
 	"high":  "stock.price DESC, p.sales_rank, p.id",
 	"name":  "lower(p.title), p.id",

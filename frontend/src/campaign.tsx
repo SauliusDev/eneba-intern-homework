@@ -51,7 +51,8 @@ export function CheapGames() {
     <div className="container campaign-body">
       <CampaignShelf id="cheap-game-picks" heading="Cheap games everyone's playing" query="type=game&sort=deals" link="/store/games?sort=deals" mixPlatforms />
       <CampaignShelf heading="Games Under €10" query="type=game&maxPrice=1000&sort=price" link={underTen} mixPlatforms />
-      <CampaignShelf heading="Xbox Games Under €10" query="type=game&platform=Xbox&maxPrice=1000&sort=price" link={`${underTen}&platform=Xbox`} />
+      <CampaignShelf heading="Xbox Games Under €10" query="type=game&platform=Xbox&maxPrice=1000&sort=price"
+        link={`${underTen}&platform=Xbox`} note="Global region labels on this shelf are illustrative demo values." />
       <CampaignShelf heading="Game Points Under €10" query="type=top-up&maxPrice=1000&sort=price" link="/store?type=top-up&maxPrice=1000&sort=price" />
       <CampaignShelf heading="Nintendo Games Under €10" query="type=game&platform=Nintendo&maxPrice=1000&sort=price" link={`${underTen}&platform=Nintendo`} />
     </div>
@@ -88,6 +89,8 @@ export function GtaCampaign() {
   const editions = useResource<Catalog>(`/products?${gtaQuery}`)
   const trailer = useRef<HTMLDialogElement>(null)
   const [trailerOpen, setTrailerOpen] = useState(false)
+  const playStationWallet = 'platform=PlayStation&region=United+States'
+  const xboxWallet = 'platform=Xbox&region=United+States'
   return <div className="gta-campaign">
     <div className="container campaign-body">
       <section className="gta-hero">
@@ -114,10 +117,10 @@ export function GtaCampaign() {
         {editions.data ? <ProductGrid items={editions.data.items} quickActions /> : <LoadState {...editions} label="Loading GTA VI offers…" />}
         <p className="gta-demo-note">Sample editions and offers for the internship demo. Keys are not redeemable.</p>
       </section>
-      <CampaignShelf heading="PlayStation Store Gift Cards" query="type=gift-card&platform=PlayStation"
-        link="/store/gaming-gift-cards?platform=PlayStation" note="Sample U.S. wallet credit for PlayStation Store purchases." />
-      <CampaignShelf heading="Xbox Gift Cards" query="type=gift-card&platform=Xbox"
-        link="/store/gaming-gift-cards?platform=Xbox" note="Sample U.S. wallet credit for Microsoft Store purchases." />
+      <CampaignShelf heading="PlayStation Store Gift Cards" query={`type=gift-card&${playStationWallet}`}
+        link={`/store/gaming-gift-cards?${playStationWallet}`} note="Sample U.S. wallet credit for PlayStation Store purchases." />
+      <CampaignShelf heading="Xbox Gift Cards" query={`type=gift-card&${xboxWallet}`}
+        link={`/store/gaming-gift-cards?${xboxWallet}`} note="Sample U.S. wallet credit for Microsoft Store purchases." />
     </div>
   </div>
 }
