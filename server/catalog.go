@@ -166,8 +166,13 @@ func (a *app) homeSection(w http.ResponseWriter, r *http.Request) {
 		internalError(w, err)
 		return
 	}
+	page := 1
+	if productType == "game" {
+		// The first five games already appear in the best-sellers block.
+		page = 2
+	}
 	items, _, err := a.products(r.Context(), filters{
-		productType: productType, sort: "popular", maxPrice: -1, page: 1, pageSize: 5,
+		productType: productType, sort: "popular", maxPrice: -1, page: page, pageSize: 5,
 	})
 	if err != nil {
 		internalError(w, err)
