@@ -115,6 +115,8 @@ func (a *app) routes(dist fs.FS) http.Handler {
 	mux.HandleFunc("GET /api/home/banner", a.banner)
 	mux.HandleFunc("GET /api/home/best-sellers", a.homeProducts("Best sellers", "popular"))
 	mux.HandleFunc("GET /api/home/deals", a.homeProducts("Top deals", "deals"))
+	mux.HandleFunc("GET /api/home/categories", a.homeCategories)
+	mux.HandleFunc("GET /api/home/section/{type}", a.homeSection)
 	mux.HandleFunc("GET /api/products", a.catalog)
 	mux.HandleFunc("GET /api/products/suggestions", a.suggestions)
 	mux.HandleFunc("GET /api/products/{slug}", a.product)

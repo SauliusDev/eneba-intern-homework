@@ -1,6 +1,6 @@
 # Eneba internship marketplace
 
-An independent demo marketplace for game keys. It has 32 seeded games, four sample sellers, EUR pricing, and Stripe Sandbox checkout. Prices, seller ratings, and digital keys are demo data.
+An independent demo marketplace with 52 seeded listings across games, gift cards, top ups, DLC, and software. It has four sample sellers, EUR pricing, and Stripe Sandbox checkout. Prices, seller ratings, and digital keys are demo data.
 
 [Open the public marketplace demo](https://marketplace-production-599fa002.up.railway.app)
 
@@ -55,7 +55,7 @@ Railway runs one GitHub-backed Docker service for React and Go, and a private Po
 
 Point the Stripe Sandbox webhook at `https://<app-domain>/api/webhooks/stripe` and subscribe to `checkout.session.completed` and `checkout.session.async_payment_succeeded`. To run Stripe locally, forward those events to port `8080` with the Stripe CLI and use the signing secret from the forwarding session.
 
-Game cover and hero imagery is sourced from the games’ Steam storefront/library assets. Game names and artwork belong to their respective rights holders.
+Game cover imagery is sourced from publishers’ storefronts and catalog CDNs. The [homepage artwork sources](frontend/public/eneba-home/SOURCES.md) identify the Eneba assets used for the visual recreation. Names, logos, fonts and artwork belong to their respective rights holders.
 
 ## Route reference
 

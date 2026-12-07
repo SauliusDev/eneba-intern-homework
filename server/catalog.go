@@ -5,12 +5,14 @@ import (
 	"database/sql"
 	"errors"
 	"net/http"
+	"net/url"
 	"strconv"
 	"strings"
 )
 
 type product struct {
 	Slug        string `json:"slug"`
+	Type        string `json:"type"`
 	Title       string `json:"title"`
 	Platform    string `json:"platform"`
 	Region      string `json:"region"`
@@ -22,7 +24,7 @@ type product struct {
 	OfferCount  int    `json:"offerCount"`
 }
 
-const productColumns = `p.slug, p.title, p.platform, p.region, p.genre, p.description, p.artwork,
+const productColumns = `p.slug, p.type, p.title, p.platform, p.region, p.genre, p.description, p.artwork,
 	p.retail_cents, stock.price, stock.offer_count`
 const productFrom = ` FROM products p
 	CROSS JOIN LATERAL (
@@ -32,12 +34,13 @@ const productFrom = ` FROM products p
 type scanner interface{ Scan(...any) error }
 
 func scanProduct(row scanner, value *product) error {
-	return row.Scan(&value.Slug, &value.Title, &value.Platform, &value.Region, &value.Genre,
+	return row.Scan(&value.Slug, &value.Type, &value.Title, &value.Platform, &value.Region, &value.Genre,
 		&value.Description, &value.Artwork, &value.Retail, &value.Price, &value.OfferCount)
 }
 
 type filters struct {
 	query, platform, region, sort string
+	productType                   string
 	maxPrice                      int
 	page                          int
 	pageSize                      int
@@ -56,6 +59,7 @@ func (a *app) products(ctx context.Context, f filters) ([]product, int, error) {
 		AND ($2 = '' OR p.platform = $2)
 		AND ($3 = '' OR p.region = $3)
 		AND ($4 < 0 OR stock.price <= $4)
+		AND ($5 = '' OR p.type = $5)
 		AND ($1 = '' OR strpos(lower(p.title), $1) > 0
 		     OR (length($1) >= 3 AND word_similarity($1, lower(p.title)) >= 0.43)) `
 	order := sortSQL[f.sort]
@@ -64,7 +68,7 @@ func (a *app) products(ctx context.Context, f filters) ([]product, int, error) {
 			WHEN starts_with(lower(p.title), $1) THEN 1 WHEN strpos(lower(p.title), $1) > 0 THEN 2 ELSE 3 END,
 			CASE WHEN $1 <> '' THEN word_similarity($1, lower(p.title)) ELSE 0 END DESC, p.sales_rank, p.id`
 	}
-	args := []any{f.query, f.platform, f.region, f.maxPrice}
+	args := []any{f.query, f.platform, f.region, f.maxPrice, f.productType}
 	tx, err := a.db.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelRepeatableRead, ReadOnly: true})
 	if err != nil {
 		return nil, 0, err
@@ -76,7 +80,7 @@ func (a *app) products(ctx context.Context, f filters) ([]product, int, error) {
 	}
 	items := make([]product, 0)
 	rows, err := tx.QueryContext(ctx, `SELECT `+productColumns+productFrom+where+` ORDER BY `+order+
-		` LIMIT $5 OFFSET $6`, append(args, f.pageSize, (f.page-1)*f.pageSize)...)
+		` LIMIT $6 OFFSET $7`, append(args, f.pageSize, (f.page-1)*f.pageSize)...)
 	if err != nil {
 		return nil, 0, err
 	}
@@ -98,7 +102,7 @@ func (a *app) catalog(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	f := filters{
 		query: strings.ToLower(strings.TrimSpace(q.Get("q"))), platform: q.Get("platform"),
-		region: q.Get("region"), sort: q.Get("sort"), maxPrice: -1, page: 1, pageSize: 12,
+		region: q.Get("region"), sort: q.Get("sort"), productType: q.Get("type"), maxPrice: -1, page: 1, pageSize: 12,
 	}
 	if len([]rune(f.query)) > 100 {
 		writeError(w, http.StatusBadRequest, "Search is limited to 100 characters.")
@@ -122,6 +126,58 @@ func (a *app) catalog(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"items": items, "total": total, "page": f.page, "pageSize": f.pageSize})
 }
 
+func (a *app) homeCategories(w http.ResponseWriter, r *http.Request) {
+	type category struct {
+		Label   string `json:"label"`
+		Type    string `json:"type"`
+		Artwork string `json:"artwork,omitempty"`
+	}
+	rows, err := a.db.QueryContext(r.Context(), `SELECT label, type, artwork FROM categories ORDER BY display_order, type`)
+	if err != nil {
+		internalError(w, err)
+		return
+	}
+	defer rows.Close()
+	categories := []category{}
+	for rows.Next() {
+		var item category
+		if err := rows.Scan(&item.Label, &item.Type, &item.Artwork); err != nil {
+			internalError(w, err)
+			return
+		}
+		categories = append(categories, item)
+	}
+	if err := rows.Err(); err != nil {
+		internalError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, categories)
+}
+
+func (a *app) homeSection(w http.ResponseWriter, r *http.Request) {
+	productType := r.PathValue("type")
+	var title string
+	err := a.db.QueryRowContext(r.Context(), `SELECT shelf_title FROM categories WHERE type = $1`, productType).Scan(&title)
+	if errors.Is(err, sql.ErrNoRows) {
+		writeError(w, http.StatusNotFound, "Category not found.")
+		return
+	}
+	if err != nil {
+		internalError(w, err)
+		return
+	}
+	items, _, err := a.products(r.Context(), filters{
+		productType: productType, sort: "popular", maxPrice: -1, page: 1, pageSize: 5,
+	})
+	if err != nil {
+		internalError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"title": title, "items": items, "actionUrl": "/store?type=" + url.QueryEscape(productType),
+	})
+}
+
 func (a *app) homeProducts(title, sort string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		items, _, err := a.products(r.Context(), filters{sort: sort, maxPrice: -1, page: 1, pageSize: 5})
@@ -137,15 +193,16 @@ func (a *app) homeProducts(title, sort string) http.HandlerFunc {
 
 func (a *app) banner(w http.ResponseWriter, r *http.Request) {
 	type promotion struct {
-		ID          int    `json:"id"`
-		Eyebrow     string `json:"eyebrow"`
-		Headline    string `json:"headline"`
-		Description string `json:"description"`
-		Artwork     string `json:"artwork"`
-		ActionLabel string `json:"actionLabel"`
-		ActionURL   string `json:"actionUrl"`
+		ID             int    `json:"id"`
+		Eyebrow        string `json:"eyebrow"`
+		Headline       string `json:"headline"`
+		Description    string `json:"description"`
+		Artwork        string `json:"artwork"`
+		PreviewArtwork string `json:"previewArtwork"`
+		ActionLabel    string `json:"actionLabel"`
+		ActionURL      string `json:"actionUrl"`
 	}
-	rows, err := a.db.QueryContext(r.Context(), `SELECT id, eyebrow, headline, description, artwork, action_label, action_url
+	rows, err := a.db.QueryContext(r.Context(), `SELECT id, eyebrow, headline, description, artwork, preview_artwork, action_label, action_url
 		FROM promotions ORDER BY id LIMIT 6`)
 	if err != nil {
 		internalError(w, err)
@@ -155,7 +212,7 @@ func (a *app) banner(w http.ResponseWriter, r *http.Request) {
 	promotions := []promotion{}
 	for rows.Next() {
 		var b promotion
-		if err := rows.Scan(&b.ID, &b.Eyebrow, &b.Headline, &b.Description, &b.Artwork, &b.ActionLabel, &b.ActionURL); err != nil {
+		if err := rows.Scan(&b.ID, &b.Eyebrow, &b.Headline, &b.Description, &b.Artwork, &b.PreviewArtwork, &b.ActionLabel, &b.ActionURL); err != nil {
 			internalError(w, err)
 			return
 		}

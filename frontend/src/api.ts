@@ -13,8 +13,9 @@ export type Product = {
   offerCount: number
 }
 export type Offer = { id: number; seller: string; rating: number; priceCents: number }
-export type Banner = { id: number; headline: string; description: string; artwork: string; actionLabel: string; actionUrl: string }
+export type Banner = { id: number; headline: string; artwork: string; previewArtwork: string; actionLabel: string; actionUrl: string }
 export type Rail = { title: string; actionUrl: string; items: Product[] }
+export type ShopCategory = { label: string; type: string; artwork?: string }
 export type Catalog = { items: Product[]; total: number; page: number; pageSize: number }
 export type Line = {
   offerId: number

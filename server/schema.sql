@@ -1,5 +1,18 @@
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
+CREATE TABLE IF NOT EXISTS categories (
+    type text PRIMARY KEY,
+    label text NOT NULL,
+    shelf_title text NOT NULL,
+    artwork text NOT NULL DEFAULT '',
+    display_order integer NOT NULL
+);
+
+-- Insert the default category before backfilling existing products.
+INSERT INTO categories (type, label, shelf_title, artwork, display_order)
+VALUES ('game', 'Games', 'Popular games', '/covers/1245620.jpg', 1)
+ON CONFLICT (type) DO NOTHING;
+
 CREATE TABLE IF NOT EXISTS products (
     id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     slug text NOT NULL UNIQUE,
@@ -12,6 +25,8 @@ CREATE TABLE IF NOT EXISTS products (
     retail_cents integer NOT NULL CHECK (retail_cents > 0),
     sales_rank integer NOT NULL
 );
+
+ALTER TABLE products ADD COLUMN IF NOT EXISTS type text NOT NULL DEFAULT 'game' REFERENCES categories (type);
 
 CREATE TABLE IF NOT EXISTS sellers (
     id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -59,6 +74,8 @@ CREATE TABLE IF NOT EXISTS order_items (
 );
 
 CREATE INDEX IF NOT EXISTS orders_buyer_created ON orders (buyer_id, created_at DESC);
+
+ALTER TABLE promotions ADD COLUMN IF NOT EXISTS preview_artwork text NOT NULL DEFAULT '';
 
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_method text NOT NULL DEFAULT 'simulation';
 

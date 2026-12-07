@@ -43,18 +43,89 @@ ON CONFLICT (name) DO NOTHING;
 INSERT INTO offers (product_id, seller_id, price_cents)
 SELECT p.id, s.id, greatest(199, p.retail_cents * (25 + (p.sales_rank * 17 % 54)) / 100) + ((s.id + p.sales_rank) % 4) * 125
 FROM products p CROSS JOIN sellers s
-WHERE s.name <> 'Level Up Keys' OR p.sales_rank % 2 = 0
+WHERE p.type = 'game' AND (s.name <> 'Level Up Keys' OR p.sales_rank % 2 = 0)
+ORDER BY s.id, p.id
 ON CONFLICT (product_id, seller_id) DO NOTHING;
 
-INSERT INTO promotions (id, eyebrow, headline, description, artwork, action_label, action_url)
+INSERT INTO categories (type, label, shelf_title, artwork, display_order) VALUES
+    ('game', 'Games', 'Top games', '/covers/1245620.jpg', 1),
+    ('gift-card', 'Gift cards', 'Best selling gift cards', '/category-covers/playstation-store.jpg', 2),
+    ('dlc', 'DLCs', 'Popular DLCs', '/category-covers/shadow-of-the-erdtree.jpg', 3),
+    ('top-up', 'Top Ups', 'Direct Top Ups', '/category-covers/fortnite-vbucks.jpg', 4),
+    ('software', 'Software', 'Popular software', '/category-covers/wallpaper-engine.jpg', 5)
+ON CONFLICT (type) DO UPDATE SET label = EXCLUDED.label, shelf_title = EXCLUDED.shelf_title
+WHERE categories.label IS DISTINCT FROM EXCLUDED.label OR categories.shelf_title IS DISTINCT FROM EXCLUDED.shelf_title;
+
+-- Artwork from the publishers' public storefronts and Steam/Xbox catalog CDNs.
+INSERT INTO products (slug, type, title, platform, region, genre, description, artwork, retail_cents, sales_rank)
+SELECT slug, type, title, platform, region, genre, description, '/category-covers/' || cover, retail, rank
+FROM (VALUES
+    ('playstation-store-25-usd', 'gift-card', 'PlayStation Store Gift Card $25', 'PlayStation', 'North America', 'Wallet credit',
+     'Add $25 to a U.S. PlayStation Store wallet to pick up games, add-ons, and more.', 'playstation-store.jpg', 2500, 101),
+    ('steam-wallet-10-usd', 'gift-card', 'Steam Wallet Gift Card $10', 'Steam', 'North America', 'Wallet credit',
+     'Add $10 to a U.S. Steam Wallet for purchases in the Steam store.', 'steam-wallet.jpg', 1000, 102),
+    ('xbox-gift-card-25-usd', 'gift-card', 'Xbox Gift Card $25', 'Xbox', 'North America', 'Wallet credit',
+     'Add $25 to a U.S. Microsoft account for Xbox games, add-ons, and other eligible purchases.', 'xbox-gift-card.jpg', 2500, 103),
+    ('nintendo-eshop-20-usd', 'gift-card', 'Nintendo eShop Gift Card $20', 'Nintendo', 'North America', 'Wallet credit',
+     'Add $20 to a U.S. Nintendo eShop account for digital games and add-ons.', 'nintendo-eshop.jpg', 2000, 104),
+    ('apple-gift-card-25-usd', 'gift-card', 'Apple Gift Card $25', 'Apple', 'North America', 'Wallet credit',
+     'Add $25 to a U.S. Apple Account balance for eligible Apple purchases and subscriptions.', 'apple-gift-card.jpg', 2500, 105),
+    ('shadow-of-the-erdtree', 'dlc', 'ELDEN RING: Shadow of the Erdtree', 'Steam', 'Global', 'Expansion',
+     'Journey to the Land of Shadow and uncover Miquella’s story. Requires the ELDEN RING base game.', 'shadow-of-the-erdtree.jpg', 3999, 106),
+    ('phantom-liberty', 'dlc', 'Cyberpunk 2077: Phantom Liberty', 'Steam', 'Global', 'Expansion',
+     'Enter Dogtown in a spy thriller starring V and Solomon Reed. Requires the Cyberpunk 2077 base game.', 'phantom-liberty.jpg', 2999, 107),
+    ('blood-and-wine', 'dlc', 'The Witcher 3: Blood and Wine', 'Steam', 'Global', 'Expansion',
+     'Travel to Toussaint to hunt the beast threatening the duchy. Requires The Witcher 3 base game.', 'blood-and-wine.jpg', 1999, 108),
+    ('survivors-of-the-void', 'dlc', 'Risk of Rain 2: Survivors of the Void', 'Steam', 'Global', 'Expansion',
+     'Unlock new survivors and enter Void-infested stages. Requires the Risk of Rain 2 base game.', 'survivors-of-the-void.jpg', 1499, 109),
+    ('hearts-of-stone', 'dlc', 'The Witcher 3: Hearts of Stone', 'Steam', 'Europe', 'Expansion',
+     'Take on Olgierd von Everec’s contract in a new adventure. Requires The Witcher 3 base game.', 'hearts-of-stone.jpg', 999, 110),
+    ('fortnite-1000-vbucks', 'top-up', 'Fortnite: 1,000 V-Bucks', 'Xbox', 'Europe', 'In-game currency',
+     'Add 1,000 V-Bucks to Fortnite to spend on eligible outfits, emotes, and other in-game items.', 'fortnite-vbucks.jpg', 899, 111),
+    ('warframe-75-platinum', 'top-up', 'Warframe: 75 Platinum', 'Warframe', 'Global', 'In-game currency',
+     'Add 75 Platinum to use in the Warframe Market for equipment, cosmetics, and other extras.', 'warframe-75-platinum.png', 499, 112),
+    ('destiny-triumphant-silver', 'top-up', 'Destiny 2: Triumphant Silver Bundle', 'Steam', 'Global', 'In-game currency',
+     'Get 1,700 Silver and the Top Rock Legendary emote. Requires Destiny 2.', 'destiny-silver.jpg', 1499, 113),
+    ('warframe-175-platinum', 'top-up', 'Warframe: 175 Platinum', 'Warframe', 'Global', 'In-game currency',
+     'Add 175 Platinum to use in the Warframe Market for equipment, cosmetics, and other extras.', 'warframe-175-platinum.png', 999, 114),
+    ('destiny-rewards-silver', 'top-up', 'Destiny 2: Triumphant Rewards Silver Bundle', 'Steam', 'Global', 'In-game currency',
+     'Get 1,700 Silver and the Cheesy Cha-Cha Legendary emote. Requires Destiny 2.', 'destiny-rewards-silver.jpg', 1499, 115),
+    ('wallpaper-engine', 'software', 'Wallpaper Engine', 'Steam', 'Global', 'Desktop customization',
+     'Browse, customize, or create animated and interactive desktop wallpapers for Windows.', 'wallpaper-engine.jpg', 499, 116),
+    ('rpg-maker-mv', 'software', 'RPG Maker MV', 'Steam', 'Global', 'Game creation',
+     'Create and publish role-playing games with a map editor, event system, and built-in assets.', 'rpg-maker-mv.jpg', 7999, 117),
+    ('lossless-scaling', 'software', 'Lossless Scaling', 'Steam', 'Global', 'Graphics utility',
+     'Upscale windowed games and experiment with frame generation on Windows.', 'lossless-scaling.jpg', 699, 118),
+    ('displayfusion', 'software', 'DisplayFusion', 'Steam', 'Global', 'Desktop customization',
+     'Manage a multi-monitor Windows desktop with monitor profiles, taskbars, and window shortcuts.', 'displayfusion.jpg', 3999, 119),
+    ('rpg-maker-vx-ace', 'software', 'RPG Maker VX Ace', 'Steam', 'Global', 'Game creation',
+     'Build classic role-playing games with a tile-based map editor and a scripting system.', 'rpg-maker-vx-ace.jpg', 6999, 120)
+) AS catalog(slug,type,title,platform,region,genre,description,cover,retail,rank)
+ON CONFLICT (slug) DO NOTHING;
+
+INSERT INTO offers (product_id, seller_id, price_cents)
+SELECT p.id, s.id, p.retail_cents * (90 + (p.sales_rank + s.id) % 10) / 100
+FROM products p CROSS JOIN sellers s
+WHERE p.type <> 'game' AND (s.name <> 'Level Up Keys' OR p.sales_rank % 2 = 0)
+ORDER BY s.id, p.id
+ON CONFLICT (product_id, seller_id) DO NOTHING;
+
+INSERT INTO promotions (id, eyebrow, headline, description, artwork, preview_artwork, action_label, action_url)
 OVERRIDING SYSTEM VALUE
-VALUES (1, 'THE WEEKEND DROP', 'Big worlds. Smaller prices.',
-        'From Night City to the Lands Between. Discover game keys from multiple sellers and find your next favorite.',
-        '/covers/night-city.jpg', 'Shop the deals', '/store?sort=deals'),
-       (2, 'EXPLORE THE LANDS BETWEEN', 'Your next adventure awaits.',
-        'Explore dungeons, challenge formidable bosses, and forge your own path to the Elden Throne.',
-        '/covers/lands-between.jpg', 'Explore Elden Ring', '/game/elden-ring'),
-       (3, 'INDIE PICKS', 'One more run.',
-        'Escape the Underworld in Hades and find more games worth getting lost in.',
-        '/covers/hades-hero.jpg', 'Explore Hades', '/game/hades')
-ON CONFLICT (id) DO NOTHING;
+VALUES (1, 'SURFSHARK', 'Surfshark VPN offer', 'See the official offer on Eneba.',
+        '/eneba-home/hero-surfshark.jpg', '/eneba-home/hero-surfshark-preview.jpg', 'Get Surfshark',
+        'https://www.eneba.com/surfshark-promo-surfshark-vpn-unlimited-devices-2-month-trial-key-global'),
+       (2, 'ENEBA', '24 Days of Deals', 'See the official advent calendar.',
+        '/eneba-home/hero-advent-calendar.jpg', '/eneba-home/hero-advent-calendar-preview.jpg', 'Open now',
+        'https://www.eneba.com/promo/eneba-advent-calendar'),
+       (3, 'GTA VI', 'Grand Theft Auto VI', 'See the official promotion on Eneba.',
+        '/eneba-home/hero-gta-vi.jpg', '/eneba-home/hero-gta-vi-preview.jpg', 'See the promotion',
+        'https://www.eneba.com/promo/gta-6-keys'),
+       (4, 'PRICE HACK GAMES', 'Cheap games', 'See the official Eneba offers.',
+        '/eneba-home/hero-cheap-games.jpg', '/eneba-home/hero-cheap-games-preview.jpg', 'Browse the promotion',
+        'https://www.eneba.com/promo/cheap-games')
+ON CONFLICT (id) DO UPDATE SET
+  eyebrow = EXCLUDED.eyebrow, headline = EXCLUDED.headline, description = EXCLUDED.description,
+  artwork = EXCLUDED.artwork, preview_artwork = EXCLUDED.preview_artwork,
+  action_label = EXCLUDED.action_label, action_url = EXCLUDED.action_url
+WHERE promotions.preview_artwork = '';

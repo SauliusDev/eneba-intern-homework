@@ -67,14 +67,14 @@ export function GlobalSearch() {
     }
   }}>
     <Search size={21} aria-hidden="true" />
-    <input type="text" role="combobox" aria-label="Search games" aria-autocomplete="list"
+    <input type="text" role="combobox" aria-label="Search products" aria-autocomplete="list"
       aria-expanded={shown} aria-controls={shown ? listId : undefined}
       aria-activedescendant={shown && matches[active] ? `${listId}-${active}` : undefined}
-      autoComplete="off" placeholder="Search for games" value={query} maxLength={100}
+      autoComplete="off" placeholder="Search for games, top-ups and more" value={query} maxLength={100}
       onFocus={() => setOpen(true)} onKeyDown={handleKeys}
       onChange={event => { setActive(-1); setQuery(event.target.value); setOpen(true) }} />
     <button type="submit" aria-label="Search" onPointerDown={() => setActive(-1)}><ArrowRight size={19} /></button>
-    {shown && <ul className="search-results" id={listId} role="listbox" aria-label="Matching games">
+    {shown && <ul className="search-results" id={listId} role="listbox" aria-label="Matching products">
       {matches.map((item, index) => <li key={item.slug} id={`${listId}-${index}`} role="option" aria-selected={active === index}
         onPointerDown={event => event.preventDefault()} onClick={() => pick(item.slug)}>
         <img src={item.artwork} width="32" height="43" alt="" />

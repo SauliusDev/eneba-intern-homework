@@ -1,0 +1,239 @@
+.eneba-footer {
+  --footer-muted: #c4b9d7;
+  --footer-border: #b7abc8;
+  background: #140a30;
+  color: #fff;
+  font-size: 12px;
+}
+
+.eneba-footer-inner {
+  width: min(1200px, calc(100% - 64px));
+  margin-inline: auto;
+}
+
+.eneba-footer ul {
+  margin-block: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eneba-footer a:hover {
+  color: var(--accent);
+}
+
+.eneba-footer-payments {
+  background: #fff;
+  color: #251651;
+}
+
+.eneba-footer-payments ul {
+  display: flex;
+  min-height: 41px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding-block: 6px;
+}
+
+.eneba-footer-payments img {
+  object-fit: contain;
+}
+
+.eneba-footer-body {
+  padding-block: 49px 48px;
+}
+
+.eneba-footer-directory {
+  display: grid;
+  grid-template-columns: 1.25fr .62fr 1.02fr 1.02fr .85fr 1.11fr 1.28fr;
+  gap: 24px 18px;
+  align-items: start;
+}
+
+.eneba-footer h2 {
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.eneba-footer-directory li a {
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+  color: var(--footer-muted);
+}
+
+.eneba-footer-directory li a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.eneba-footer-socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.eneba-footer-socials li a {
+  justify-content: center;
+  width: 26px;
+  min-height: 26px;
+  color: white;
+}
+
+.eneba-footer-award {
+  width: 130px;
+  min-height: 44px;
+  margin-top: 23px;
+  padding: 4px 17px 7px 8px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: #d81937;
+  box-shadow: inset 0 -4px #a71926;
+  clip-path: polygon(0 0, 88% 0, 100% 50%, 88% 100%, 0 100%);
+  border-radius: 3px 0 0 3px;
+  color: white;
+  line-height: 1;
+}
+
+.eneba-footer-award span {
+  border-right: 1px solid #ff8e9d;
+  padding-right: 7px;
+  text-align: center;
+}
+
+.eneba-footer-award strong,
+.eneba-footer-award small {
+  display: block;
+  font-weight: 750;
+}
+
+.eneba-footer-award strong {
+  font-size: 21px;
+  letter-spacing: -.08em;
+}
+
+.eneba-footer-award small {
+  font-size: 9px;
+}
+
+.eneba-footer-award b {
+  font-size: 10px;
+  line-height: 1.2;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.eneba-footer-trustpilot {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 26px;
+  font-size: 18px;
+  font-weight: 550;
+}
+
+.eneba-footer-details {
+  margin-top: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px 24px;
+}
+
+.eneba-footer-newsletter {
+  display: inline-flex;
+  align-items: stretch;
+  width: min(400px, 100%);
+  min-height: 36px;
+  border: 1px solid var(--footer-border);
+  font-size: 14px;
+}
+
+.eneba-footer-newsletter span,
+.eneba-footer-newsletter strong {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 11px;
+}
+
+.eneba-footer-newsletter span {
+  flex: 1;
+  color: var(--footer-muted);
+}
+
+.eneba-footer-newsletter strong {
+  gap: 6px;
+  border-left: 1px solid var(--footer-border);
+  font-weight: 600;
+}
+
+.eneba-footer-newsletter svg {
+  flex-shrink: 0;
+}
+
+.eneba-footer-newsletter:hover strong {
+  text-decoration: underline;
+}
+
+.eneba-footer-details p,
+.eneba-footer-legal {
+  color: var(--footer-muted);
+}
+
+.eneba-footer-details p {
+  margin-top: 4px;
+}
+
+.eneba-footer-details p a,
+.eneba-footer-legal a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.eneba-footer-locale {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--footer-border);
+  padding: 7px 10px;
+  font-weight: 600;
+}
+
+.eneba-footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 38px;
+}
+
+@media (max-width: 1060px) {
+  .eneba-footer-directory {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .eneba-footer-inner {
+    width: calc(100% - 32px);
+  }
+
+  .eneba-footer-body {
+    padding-block: 30px;
+  }
+
+  .eneba-footer-directory {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .eneba-footer-details {
+    margin-top: 32px;
+  }
+
+  .eneba-footer-legal {
+    margin-top: 24px;
+  }
+}

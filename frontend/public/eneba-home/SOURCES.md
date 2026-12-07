@@ -1,0 +1,19 @@
+# Eneba homepage assets
+
+Captured from the [English-language Eneba homepage](https://www.eneba.com/) on December 7, 2026. The carousel animates between slides; the artwork itself is static. The 1500 × 400 full assets include the promotional text and CTA, and the 200 × 400 collapsed previews have their own copy. Use accessible link and button names for the image-based controls.
+
+| Full and collapsed artwork | Full artwork copy | Eneba destination |
+| --- | --- | --- |
+| [`hero-surfshark.jpg`](https://imgproxy.eneba.games/qCZZOz6H07PoPB6d00ttUoB-TuI8IRyItgoiuP-9ZUY/c:1500:400:nowe:150:0/czM6Ly9zbGlkZXIu/ZW5lYmEuZ2FtZXMv/T0ZHRmh5QlVIZ040/YXVTSE9IalQzNUx3/UFdjQ2Z2RENaM0xm/NXU2OW5XQS5qcGc), [`hero-surfshark-preview.jpg`](https://imgproxy.eneba.games/g01Jhv5QuIU1P12u6pk2Nu18YqhhKAXdacQnTSr89uU/c:200:400:nowe:1800:0/czM6Ly9zbGlkZXIu/ZW5lYmEuZ2FtZXMv/T0ZHRmh5QlVIZ040/YXVTSE9IalQzNUx3/UFdjQ2Z2RENaM0xm/NXU2OW5XQS5qcGc) | Surfshark VPN promotion | [Surfshark offer](https://www.eneba.com/surfshark-promo-surfshark-vpn-unlimited-devices-2-month-trial-key-global) |
+| [`hero-gta-vi.jpg`](https://imgproxy.eneba.games/u22dCWtA5yp1fXZY9dmpfj6YYnBdn2UL49jikbfOzCI/c:1500:400:nowe:150:0/czM6Ly9zbGlkZXIu/ZW5lYmEuZ2FtZXMv/Rm1ZeWMzbEM5YkRw/ZWItNjRjVlY3dFh4/R3NTVTk0YWRaeWwx/RWZsZnNUVS5qcGc), [`hero-gta-vi-preview.jpg`](https://imgproxy.eneba.games/s1RedGI_RYBlNZcrkjUF4yFhv0wajkEMQgbcsGIw1Yw/c:200:400:nowe:1800:0/czM6Ly9zbGlkZXIu/ZW5lYmEuZ2FtZXMv/Rm1ZeWMzbEM5YkRw/ZWItNjRjVlY3dFh4/R3NTVTk0YWRaeWwx/RWZsZnNUVS5qcGc) | GTA VI · Called in sick yet? · Buy GTA VI | [GTA VI keys](https://www.eneba.com/promo/gta-6-keys) |
+| [`hero-cheap-games.jpg`](https://imgproxy.eneba.games/TX3PcFuOh7PIgU6XU9imyOA5hMB6pnnBYJCSYNGeWws/c:1500:400:nowe:150:0/czM6Ly9zbGlkZXIu/ZW5lYmEuZ2FtZXMv/Y0V3MXowbm5QU01H/endTSi12a2VIZUNt/eXFVTUZ5NVIwb2hY/bmtLVnB6TS5qcGc), [`hero-cheap-games-preview.jpg`](https://imgproxy.eneba.games/IEP70IJnLy3yQEudqGb9S04n957i0RK22sZynJVcFKo/c:200:400:nowe:1800:0/czM6Ly9zbGlkZXIu/ZW5lYmEuZ2FtZXMv/Y0V3MXowbm5QU01H/endTSi12a2VIZUNt/eXFVTUZ5NVIwb2hY/bmtLVnB6TS5qcGc) | Price Hack Games · Up to 90% off compared to RRP · Buy now | [Cheap games](https://www.eneba.com/promo/cheap-games) |
+| [`hero-advent-calendar.jpg`](https://imgproxy.eneba.games/VabTtPv4jA2PyWJuf-xXPTZ2eJdaaEV_tTxAV03m1M8/c:1500:400:nowe:150:0/czM6Ly9zbGlkZXIu/ZW5lYmEuZ2FtZXMv/MTRHT2VqTXZheUpl/a3hLaHVHOTJ1QndW/Ui13LUZPZF9lckI1/dVBTczBvdy5qcGc), [`hero-advent-calendar-preview.jpg`](https://imgproxy.eneba.games/v4BvfCUtFLzXXfqlWQvV1f4xMOAyDryuEP4T6Ff-9IQ/c:200:400:nowe:1800:0/czM6Ly9zbGlkZXIu/ZW5lYmEuZ2FtZXMv/MTRHT2VqTXZheUpl/a3hLaHVHOTJ1QndW/Ui13LUZPZF9lckI1/dVBTczBvdy5qcGc) | 24 Days of Deals · New offer daily! · Open now | [Eneba Advent Calendar](https://www.eneba.com/promo/eneba-advent-calendar) |
+
+These white SVGs come from the inline markup of the homepage's category shortcuts:
+
+| File | Category label on Eneba | Eneba destination |
+| --- | --- | --- |
+| `category-game.svg` | Games | [Games](https://www.eneba.com/store/games) |
+| `category-gift-card.svg` | eGift Cards | [eGift Cards](https://www.eneba.com/store/e-gift-cards) |
+| `category-top-up.svg` | Mobile games | [Mobile games](https://www.eneba.com/store/top-up-games) |
+| `category-dlc.svg` | DLCs | [DLCs](https://www.eneba.com/store/dlcs) |
