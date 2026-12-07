@@ -1,7 +1,7 @@
 import { ArrowRight, ChevronLeft, ChevronRight, Gamepad2, Globe2, KeyRound, SearchX, ShieldCheck, ShoppingCart, SlidersHorizontal, Star, Zap } from 'lucide-react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import { money, useResource, type Catalog, type Offer, type Product, type ShopCategory } from './api'
+import { money, useResource, type Catalog, type Genre, type Offer, type Product, type ShopCategory } from './api'
 import { useCart } from './cart'
 import { Breadcrumb, LoadState, ProductGrid } from './ui'
 
@@ -14,16 +14,28 @@ const storefrontTitles: Record<string, string> = {
   game: 'Buy Games, Gift Cards & Top Ups Cheaper',
 }
 
-export function Store({ productType, platform, title }: { productType?: string; platform?: string; title?: string }) {
+export function GenrePage() {
+  const { slug } = useParams()
+  const genres = useResource<Genre[]>('/home/genres')
+  if (!genres.data) return <LoadState {...genres} label="Loading category…" />
+  const genre = genres.data.find(item => item.slug === slug)
+  if (!genre) return <div className="container interior"><h1>Category not found</h1><Link to="/store/games">Browse games</Link></div>
+  return <Store key={genre.slug} productType="game" genre={genre.slug} title={`${genre.label} games`} />
+}
+
+export function Store({ productType, platform, title, genre }: { productType?: string; platform?: string; title?: string; genre?: string }) {
   const [params, setParams] = useSearchParams()
   const [filtersVisible, setFiltersVisible] = useState(false)
   const query = params.get('q')
   const effective = new URLSearchParams(params)
   if (productType) effective.set('type', productType)
   if (platform) effective.set('platform', platform)
+  if (genre) effective.set('genre', genre)
   const result = useResource<Catalog>(`/products?${effective}`)
   const categories = useResource<ShopCategory[]>('/home/categories')
   const facetParams = new URLSearchParams({ type: effective.get('type') ?? '', platform: platform ?? '' })
+  const effectiveGenre = effective.get('genre')
+  if (effectiveGenre !== null) facetParams.set('genre', effectiveGenre)
   const facets = useResource<{ platforms: string[]; regions: string[] }>(`/products/facets?${facetParams}`)
   const category = categories.data?.find(item => item.type === effective.get('type'))
 

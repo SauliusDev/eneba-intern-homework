@@ -22,3 +22,19 @@ These white SVGs come from the inline markup of the homepage's category shortcut
 - `gta/title.png` and `../category-covers/gta-vi-ps5.jpg`: hero and PS5 listing artwork from the [GTA VI campaign](https://www.eneba.com/promo/gta-6-keys).
 - `../category-covers/eneba-gift-*.png`: denomination artwork from [Eneba Gift Cards](https://www.eneba.com/store/eneba-gift-cards).
 - `../brand/trustpilot-stars-4.5.svg`: [official Trustpilot star artwork](https://cdn.trustpilot.net/brand-assets/4.1.0/stars/stars-4.5.svg), linked to [Eneba’s live reviews](https://www.trustpilot.com/review/eneba.com).
+
+The Categories directory uses the [Eneba homepage](https://www.eneba.com/) tiles' SVG artwork, served locally:
+
+| Local file | Official tile SVG |
+| --- | --- |
+| `genres/adventure.svg` | [Adventure](https://assets.eneba.games/tag/v2/adventure.svg) |
+| `genres/indie.svg` | [Indie](https://assets.eneba.games/tag/v2/indie.svg) |
+| `genres/simulation.svg` | [Simulation](https://assets.eneba.games/tag/v2/simulation.svg) |
+| `genres/strategy.svg` | [Strategy](https://assets.eneba.games/tag/v2/strategy.svg) |
+| `genres/action.svg` | [Action](https://assets.eneba.games/tag/v2/action.svg) |
+| `genres/rpg.svg` | [RPG](https://assets.eneba.games/tag/v2/rpg.svg) |
+| `genres/fps.svg` | [FPS / TPS](https://assets.eneba.games/tag/v2/fps.svg) |
+| `genres/puzzle.svg` | [Puzzle, under Load more](https://assets.eneba.games/tag/v2/puzzle.svg) |
+| `genres/racing.svg` | [Racing, under Load more](https://assets.eneba.games/tag/v2/racing.svg) |
+
+The additional genre listings use local Steam library covers: [`../covers/227300.jpg`](https://cdn.cloudflare.steamstatic.com/steam/apps/227300/library_600x900.jpg) (Euro Truck Simulator 2), [`../covers/255710.jpg`](https://cdn.cloudflare.steamstatic.com/steam/apps/255710/library_600x900.jpg) (Cities: Skylines), and [`../covers/8930.jpg`](https://cdn.cloudflare.steamstatic.com/steam/apps/8930/library_600x900.jpg) (Sid Meier’s Civilization V).

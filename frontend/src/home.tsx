@@ -1,19 +1,9 @@
-import { ArrowRight, ChevronLeft, ChevronRight, Clock3, CreditCard, Gamepad2, Gift, Monitor, Puzzle, Smartphone, type LucideIcon } from 'lucide-react'
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useResource, type Banner, type Catalog, type HomeLink, type Rail, type ShopCategory } from './api'
+import { useResource, type Banner, type Catalog, type Genre, type HomeLink, type Rail } from './api'
 import { LoadState, ProductGrid } from './ui'
 import './home.css'
-
-const categoryIcons: Record<string, LucideIcon> = {
-  game: Gamepad2,
-  'gift-card': Gift,
-  dlc: Puzzle,
-  'top-up': Smartphone,
-  software: Monitor,
-  steam: Gamepad2,
-  clock: Clock3,
-}
 
 function Promotions() {
   const result = useResource<Banner[]>('/home/banner')
@@ -132,39 +122,25 @@ function LinkRail({ section, title, all }: { section: string; title?: string; al
   </section>
 }
 
-function Directory({ categories }: { categories: ShopCategory[] }) {
+function Directory() {
+  const result = useResource<Genre[]>('/home/genres')
   const [expanded, setExpanded] = useState(false)
-  const featured = [
-    { label: 'Steam', href: '/store/games?platform=Steam', icon: 5 },
-    { label: 'Xbox', href: '/store/games?platform=Xbox', icon: 8 },
-    { label: 'Cheap games', href: '/promo/cheap-games', icon: 19 },
-    { label: 'Eneba Gift Cards', href: '/store/eneba-gift-cards', icon: 3 },
-  ]
-  const categoryPaths: Record<string, string> = {
-    game: '/store/games', 'gift-card': '/store/e-gift-cards', dlc: '/store/dlcs',
-    'top-up': '/top-up-games', software: '/store/software',
-  }
-  return <section className="home-shelf">
-    <div className="home-shelf-heading"><h2>Categories</h2></div>
-    <div className="home-directory">
-      {categories.map(item => {
-        const Icon = categoryIcons[item.type] ?? CreditCard
-        const shortcut = ({ game: 1, 'gift-card': 3, dlc: 17, 'top-up': 13 })[item.type]
-        return <Link key={item.type} to={categoryPaths[item.type] ?? `/store?type=${item.type}`} style={item.artwork ? { backgroundImage: `linear-gradient(0deg, #1f0a4d, #1f0a4dc4), url(${item.artwork})` } : undefined}>
-          {shortcut ? <img src={`/eneba-home/shortcuts/${shortcut}.svg`} alt="" loading="lazy" /> : <Icon size={42} aria-hidden="true" />}
-          <span>{item.label}</span><ArrowRight size={17} />
-        </Link>
-      })}
-      {expanded && featured.map(item => <Link key={item.href} to={item.href}>
-        <img src={`/eneba-home/shortcuts/${item.icon}.svg`} alt="" loading="lazy" /><span>{item.label}</span><ArrowRight size={17} />
+  const items = result.data ?? []
+  return <section className="home-shelf" aria-labelledby="home-genres-title">
+    <div className="home-shelf-heading"><h2 id="home-genres-title">Categories</h2></div>
+    {!result.data && <LoadState {...result} label="Loading categories…" />}
+    <div className="home-directory" id="home-genres">
+      {(expanded ? items : items.slice(0, 7)).map(item => <Link key={item.slug} to={`/category/${item.slug}`}>
+        <span>{item.count}<span className="sr-only"> {item.count === 1 ? 'listing' : 'listings'}</span></span>
+        <img src={`/eneba-home/genres/${item.slug}.svg`} alt="" width="40" height="40" loading="lazy" />
+        <span>{item.label}</span>
       </Link>)}
     </div>
-    {!expanded && <div className="home-show-all"><button className="button outline" type="button" onClick={() => setExpanded(true)}>Load more</button></div>}
+    {items.length > 7 && <div className="home-show-all"><button className="button outline" type="button" aria-expanded={expanded} aria-controls="home-genres" onClick={() => setExpanded(!expanded)}>{expanded ? 'Show less' : 'Load more'}</button></div>}
   </section>
 }
 
 export function Home() {
-  const categories = useResource<ShopCategory[]>('/home/categories')
   return <div className="home-landing">
     <Promotions />
     <div className="container home-body">
@@ -176,6 +152,6 @@ export function Home() {
       <Shelf endpoint="/home/section/gift-card" />
     </div>
     <div className="home-band home-band-upcoming"><div className="container home-band-inner"><LinkRail section="upcoming" title="Upcoming games" all={{ label: 'Upcoming games', href: 'https://www.eneba.com/store/upcoming-games' }} /></div></div>
-    {!!categories.data?.length && <div className="home-band home-band-genres"><div className="container home-band-inner"><Directory categories={categories.data} /></div></div>}
+    <div className="home-band home-band-genres"><div className="container home-band-inner"><Directory /></div></div>
   </div>
 }

@@ -32,7 +32,10 @@ FROM (VALUES
  ('resident-evil-4','Resident Evil 4','Steam','Europe','Survival','Follow Leon Kennedy into a remote village on a rescue mission.',2050650,3999,29),
  ('monster-hunter-world','Monster Hunter: World','Steam','Global','Action RPG','Track huge monsters across vibrant ecosystems and craft gear from your hunts.',582010,2999,30),
  ('cult-of-the-lamb','Cult of the Lamb','Steam','Europe','Roguelike','Build a community and venture into strange lands as a possessed lamb.',1313140,2499,31),
- ('ultrakill','ULTRAKILL','Steam','Global','Shooter','Dash through a fast-paced retro shooter built around movement and combo scoring.',1229490,2499,32)
+ ('ultrakill','ULTRAKILL','Steam','Global','Shooter','Dash through a fast-paced retro shooter built around movement and combo scoring.',1229490,2499,32),
+ ('euro-truck-simulator-2','Euro Truck Simulator 2','Steam','Global','Simulation','Build a trucking business and deliver cargo across Europe.',227300,1999,128),
+ ('cities-skylines','Cities: Skylines','Steam','Europe','Simulation','Plan neighborhoods, transit, and services for a growing city.',255710,2799,129),
+ ('civilization-v','Sid Meier’s Civilization V','Steam','Global','Strategy','Guide a civilization through diplomacy, discovery, and expansion.',8930,2999,131)
 ) AS catalog(slug,title,platform,region,genre,description,app,retail,rank)
 ON CONFLICT (slug) DO NOTHING;
 

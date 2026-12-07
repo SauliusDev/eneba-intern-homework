@@ -6,7 +6,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useEffect, type ReactNode } from 'react'
 import { CartProvider, useCart } from './cart'
-import { Home, ProductPage, Store } from './shop'
+import { GenrePage, Home, ProductPage, Store } from './shop'
 import { CartPage, Checkout, CheckoutResult, OrderDetails, Orders } from './purchase'
 import { ShellMessage } from './ui'
 import { GlobalSearch } from './search'
@@ -116,6 +116,7 @@ function App() {
         <Route path="/store/eneba-gift-cards" element={<Store productType="gift-card" platform="Eneba" title="Eneba gift cards | Best gift for gamers!" />} />
         <Route path="/store/gaming-gift-cards" element={<Store productType="gift-card" />} />
         <Route path="/store/dlcs" element={<Store productType="dlc" />} />
+        <Route path="/category/:slug" element={<GenrePage />} />
         <Route path="/promo/cheap-games" element={<CheapGames />} />
         <Route path="/promo/gta-6-keys" element={<GtaCampaign />} />
         <Route path="/top-up-games" element={<MobileTopUps />} />

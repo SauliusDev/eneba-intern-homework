@@ -46,7 +46,32 @@ type filters struct {
 	maxPrice                      int
 	page                          int
 	pageSize                      int
+	genreMatches                  []string
 }
+
+var storefrontGenres = []struct {
+	slug    string
+	label   string
+	matches []string
+}{
+	{slug: "adventure", label: "Adventure", matches: []string{"adventure"}},
+	// Indie is also a curated cross-genre selection of seeded titles.
+	{slug: "indie", label: "Indie", matches: []string{
+		"indie", "hades", "stardew-valley", "hollow-knight", "celeste", "terraria", "outer-wilds",
+		"slay-the-spire", "balatro", "cult-of-the-lamb", "ultrakill", "dead-cells", "deaths-door",
+	}},
+	{slug: "simulation", label: "Simulation", matches: []string{"simulation"}},
+	{slug: "strategy", label: "Strategy", matches: []string{"strategy"}},
+	{slug: "action", label: "Action", matches: []string{"action", "action rpg"}},
+	{slug: "rpg", label: "RPG", matches: []string{"rpg", "action rpg"}},
+	{slug: "fps", label: "FPS / TPS", matches: []string{"shooter"}},
+	{slug: "puzzle", label: "Puzzle", matches: []string{"puzzle"}},
+	{slug: "racing", label: "Racing", matches: []string{"racing"}},
+}
+
+// Keep the genre rule identical for the catalog, directory counts, and facets.
+const genreCondition = `(COALESCE(cardinality($1::text[]), 0) = 0 OR
+	(p.type = 'game' AND (lower(p.genre) = ANY($1) OR p.slug = ANY($1))))`
 
 var sortSQL = map[string]string{
 	"popular": "p.sales_rank, p.id",
@@ -61,20 +86,20 @@ var sortSQL = map[string]string{
 }
 
 func (a *app) products(ctx context.Context, f filters) ([]product, int, error) {
-	const where = ` WHERE stock.offer_count > 0
+	const where = ` WHERE ` + genreCondition + `
 		AND ($2 = '' OR p.platform = $2)
 		AND ($3 = '' OR p.region = $3)
 		AND ($4 < 0 OR stock.price <= $4)
 		AND ($5 = '' OR p.type = $5)
-		AND ($1 = '' OR strpos(lower(p.title), $1) > 0
-		     OR (length($1) >= 3 AND word_similarity($1, lower(p.title)) >= 0.43)) `
+		AND ($6 = '' OR strpos(lower(p.title), $6) > 0
+		     OR (length($6) >= 3 AND word_similarity($6, lower(p.title)) >= 0.43)) `
 	order := sortSQL[f.sort]
 	if order == "" {
-		order = `CASE WHEN $1 = '' THEN 0 WHEN lower(p.title) = $1 THEN 0
-			WHEN starts_with(lower(p.title), $1) THEN 1 WHEN strpos(lower(p.title), $1) > 0 THEN 2 ELSE 3 END,
-			CASE WHEN $1 <> '' THEN word_similarity($1, lower(p.title)) ELSE 0 END DESC, p.sales_rank, p.id`
+		order = `CASE WHEN $6 = '' THEN 0 WHEN lower(p.title) = $6 THEN 0
+			WHEN starts_with(lower(p.title), $6) THEN 1 WHEN strpos(lower(p.title), $6) > 0 THEN 2 ELSE 3 END,
+			CASE WHEN $6 <> '' THEN word_similarity($6, lower(p.title)) ELSE 0 END DESC, p.sales_rank, p.id`
 	}
-	args := []any{f.query, f.platform, f.region, f.maxPrice, f.productType}
+	args := []any{f.genreMatches, f.platform, f.region, f.maxPrice, f.productType, f.query}
 	tx, err := a.db.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelRepeatableRead, ReadOnly: true})
 	if err != nil {
 		return nil, 0, err
@@ -86,7 +111,7 @@ func (a *app) products(ctx context.Context, f filters) ([]product, int, error) {
 	}
 	items := make([]product, 0)
 	rows, err := tx.QueryContext(ctx, `SELECT `+productColumns+productFrom+where+` ORDER BY `+order+
-		` LIMIT $6 OFFSET $7`, append(args, f.pageSize, (f.page-1)*f.pageSize)...)
+		` LIMIT $7 OFFSET $8`, append(args, f.pageSize, (f.page-1)*f.pageSize)...)
 	if err != nil {
 		return nil, 0, err
 	}
@@ -105,10 +130,15 @@ func (a *app) products(ctx context.Context, f filters) ([]product, int, error) {
 }
 
 func (a *app) catalog(w http.ResponseWriter, r *http.Request) {
+	matches, ok := catalogGenre(w, r)
+	if !ok {
+		return
+	}
 	q := r.URL.Query()
 	f := filters{
 		query: strings.ToLower(strings.TrimSpace(q.Get("q"))), platform: q.Get("platform"),
 		region: q.Get("region"), sort: q.Get("sort"), productType: q.Get("type"), maxPrice: -1, page: 1, pageSize: 12,
+		genreMatches: matches,
 	}
 	if len([]rune(f.query)) > 100 {
 		writeError(w, http.StatusBadRequest, "Search is limited to 100 characters.")
@@ -133,10 +163,13 @@ func (a *app) catalog(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *app) catalogFacets(w http.ResponseWriter, r *http.Request) {
-	rows, err := a.db.QueryContext(r.Context(), `SELECT DISTINCT p.platform, p.region FROM products p
-		WHERE ($1 = '' OR p.type = $1) AND ($2 = '' OR p.platform = $2)
-		AND EXISTS (SELECT 1 FROM offers WHERE product_id = p.id) ORDER BY p.platform, p.region`,
-		r.URL.Query().Get("type"), r.URL.Query().Get("platform"))
+	matches, ok := catalogGenre(w, r)
+	if !ok {
+		return
+	}
+	rows, err := a.db.QueryContext(r.Context(), `SELECT DISTINCT p.platform, p.region`+productFrom+
+		` WHERE `+genreCondition+` AND ($2 = '' OR p.type = $2) AND ($3 = '' OR p.platform = $3)
+		ORDER BY p.platform, p.region`, matches, r.URL.Query().Get("type"), r.URL.Query().Get("platform"))
 	if err != nil {
 		internalError(w, err)
 		return

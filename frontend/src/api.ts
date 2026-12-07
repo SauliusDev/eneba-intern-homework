@@ -18,6 +18,7 @@ export type Banner = { id: number; headline: string; artwork: string; previewArt
 export type Rail = { title: string; actionUrl: string; items: Product[] }
 export type ShopCategory = { label: string; type: string; artwork?: string }
 export type HomeLink = { label: string; href: string; artwork?: string; icon?: string }
+export type Genre = { slug: string; label: string; count: number }
 export type Catalog = { items: Product[]; total: number; page: number; pageSize: number }
 export type Line = {
   offerId: number
