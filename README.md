@@ -2,6 +2,8 @@
 
 An independent demo marketplace for game keys. It has 32 seeded games, four sample sellers, EUR pricing, and Stripe Sandbox checkout. Prices, seller ratings, and digital keys are demo data.
 
+[Open the public marketplace demo](https://marketplace-production-599fa002.up.railway.app)
+
 ## Run locally
 
 Requires Go 1.25+, Node 22 (22.12+), and a Postgres database with permission to enable `pg_trgm`. Use a separate database for the demo; the Go process applies its schema and seed data transactionally on startup.
