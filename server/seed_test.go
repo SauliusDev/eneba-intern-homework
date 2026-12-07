@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"database/sql"
 	"os"
 	"testing"
 	"time"
@@ -10,20 +11,21 @@ import (
 	"github.com/jackc/pgx/v5/stdlib"
 )
 
-func TestCampaignOfferPriceSurvivesReseed(t *testing.T) {
+func seededTestDatabase(t *testing.T) (context.Context, *sql.DB) {
+	t.Helper()
 	dbURL := os.Getenv("TEST_DATABASE_URL")
 	if dbURL == "" {
 		t.Skip("set TEST_DATABASE_URL to a disposable Postgres database")
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
-	defer cancel()
+	t.Cleanup(cancel)
 
 	config, err := pgx.ParseConfig(dbURL)
 	if err != nil {
 		t.Fatal("invalid test database configuration")
 	}
 	admin := stdlib.OpenDB(*config)
-	defer admin.Close()
+	t.Cleanup(func() { _ = admin.Close() })
 	var schema string
 	if err := admin.QueryRowContext(ctx, `SELECT 'seed_test_' || replace(gen_random_uuid()::text, '-', '')`).Scan(&schema); err != nil {
 		t.Fatal(err)
@@ -32,19 +34,25 @@ func TestCampaignOfferPriceSurvivesReseed(t *testing.T) {
 	if _, err := admin.ExecContext(ctx, `CREATE SCHEMA `+identifier); err != nil {
 		t.Fatal(err)
 	}
-	defer func() {
+	t.Cleanup(func() {
 		if _, err := admin.Exec(`DROP SCHEMA ` + identifier + ` CASCADE`); err != nil {
 			t.Errorf("drop test schema: %v", err)
 		}
-	}()
+	})
 
 	isolated := config.Copy()
-	isolated.RuntimeParams["search_path"] = identifier
+	// Prefer the test tables while allowing a pg_trgm extension already installed in public.
+	isolated.RuntimeParams["search_path"] = identifier + ", public"
 	db := stdlib.OpenDB(*isolated)
-	defer db.Close()
+	t.Cleanup(func() { _ = db.Close() })
 	if err := prepareDatabase(ctx, db); err != nil {
 		t.Fatal(err)
 	}
+	return ctx, db
+}
+
+func TestCampaignOfferPriceSurvivesReseed(t *testing.T) {
+	ctx, db := seededTestDatabase(t)
 
 	const sellerOffer = `
 		SELECT o.id, o.price_cents

@@ -13,12 +13,13 @@ export type Product = {
   priceCents: number
   offerCount: number
   bestOfferId: number
+  href?: string
 }
 export type Offer = { id: number; seller: string; rating: number; priceCents: number }
 export type Banner = { id: number; headline: string; artwork: string; previewArtwork: string; actionLabel: string; actionUrl: string }
-export type Rail = { title: string; actionUrl: string; items: Product[] }
+export type Rail = { title: string; items: Product[]; actionUrl: string; moreItems?: Product[] }
 export type ShopCategory = { label: string; type: string; artwork?: string }
-export type HomeLink = { label: string; href: string; artwork?: string; icon?: string }
+export type HomeLink = { label: string; href: string; artwork?: string }
 export type Genre = { slug: string; label: string; count: number }
 export type Catalog = { items: Product[]; total: number; page: number; pageSize: number }
 export type Line = {
@@ -63,20 +64,28 @@ export async function api<T>(path: string, options: { signal?: AbortSignal; body
   return response.json() as Promise<T>
 }
 
-export function useResource<T>(path: string | null, getToken?: GetToken, body?: string) {
+export function useResource<T>(path: string | null, getToken?: GetToken, body?: string, fallbackPath?: string) {
   const [attempt, setAttempt] = useState(0)
   const [state, setState] = useState<{ key: string; data?: T; error?: string }>({ key: '' })
-  const key = JSON.stringify([path, body, attempt])
+  const key = JSON.stringify([path, body, fallbackPath, attempt])
   useEffect(() => {
     if (path === null) return
     const controller = new AbortController()
-    api<T>(path, { signal: controller.signal, getToken, body: body === undefined ? undefined : JSON.parse(body) })
+    const options = { signal: controller.signal, getToken, body: body === undefined ? undefined : JSON.parse(body) }
+    api<T>(path, options)
+      .catch(error => {
+        // During a rolling deploy an older server may not have the new route.
+        if (fallbackPath && !controller.signal.aborted && error instanceof APIError && error.status === 404) {
+          return api<T>(fallbackPath, options)
+        }
+        throw error
+      })
       .then(data => { if (!controller.signal.aborted) setState({ key, data }) })
       .catch(error => {
         if (!controller.signal.aborted) setState({ key, error: error.message || 'Something went wrong. Please try again.' })
       })
     return () => controller.abort()
-  }, [path, body, key, getToken])
+  }, [path, body, fallbackPath, key, getToken])
   return { ...(state.key === key ? state : {}), retry: () => setAttempt(n => n + 1) }
 }
 

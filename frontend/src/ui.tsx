@@ -34,7 +34,7 @@ function Cover({ product }: { product: Product }) {
 export function ProductCard({ product, quickActions = false }: { product: Product; quickActions?: boolean }) {
   const cart = useCart()
   const added = cart.ids.includes(product.bestOfferId)
-  const detail = `/game/${product.slug}`
+  const detail = product.href ?? `/game/${product.slug}`
   const discount = product.hideComparisonPrice ? 0 : Math.round((1 - product.priceCents / product.retailCents) * 100)
   const details = <div className="card-body">
       <h3>{product.title}</h3>

@@ -1,23 +1,36 @@
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useResource, type Banner, type Catalog, type Genre, type HomeLink, type Rail } from './api'
+import { useResource, type Banner, type Genre, type HomeLink, type Rail } from './api'
 import { LoadState, ProductGrid } from './ui'
 import './home.css'
 
+function useHomeResource<T>(endpoint: string) {
+  return useResource<T>(`/home/v1/${endpoint}`, undefined, undefined, `/home/${endpoint}`)
+}
+
+type HomeBlock<T> = { title?: string; items: T[]; actionUrl?: string; initialCount?: number }
+
+function useHomeBlock<T>(endpoint: string) {
+  const { data, ...result } = useHomeResource<HomeBlock<T> | T[]>(endpoint)
+  return { ...result, data: Array.isArray(data) ? { items: data } : data }
+}
+
 function Promotions() {
-  const result = useResource<Banner[]>('/home/banner')
+  const result = useHomeBlock<Banner>('banner')
   const [selected, setSelected] = useState(0)
   const panelLinks = useRef<Array<HTMLAnchorElement | null>>([])
-  const slides = result.data ?? []
+  const slides = result.data?.items ?? []
+  const title = result.data?.title ?? slides[0]?.headline
   if (!slides.length) {
     return <section className="home-promo-placeholder" aria-label="Featured promotions">
-      {result.data ? <h1>Buy games, gift cards &amp; top ups</h1> : <LoadState {...result} label="Loading featured promotions…" />}
+      {title && <h1 className="sr-only">{title}</h1>}
+      <LoadState {...result} label={result.data ? 'No promotions available.' : 'Loading featured promotions…'} />
     </section>
   }
 
   return <section className="home-promotions" aria-label="Featured promotions">
-    <h1 className="sr-only">Buy games, gift cards &amp; top ups cheaper</h1>
+    <h1 className="sr-only">{title}</h1>
     <div className="promo-track" style={{ '--promo-columns': slides.length, '--promo-widths': slides.map((_, i) => i === selected ? '7fr' : '1fr').join(' ') } as React.CSSProperties}>
       {slides.map((slide, index) => <div className="promo-panel" key={slide.id} data-active={index === selected}>
         <img className="promo-art promo-art-full" src={slide.artwork} alt="" fetchPriority={index === 0 ? 'high' : 'auto'} />
@@ -37,8 +50,8 @@ function PromoLink({ href, label, setRef }: { href: string; label: string; setRe
   return href.startsWith('/') ? <Link to={href} {...props} /> : <a href={href} {...props} />
 }
 
-function Destination({ item, children }: { item: HomeLink; children: React.ReactNode }) {
-  return item.href.startsWith('/') ? <Link to={item.href}>{children}</Link> : <a href={item.href}>{children}</a>
+function Destination({ href, children }: { href: string; children: React.ReactNode }) {
+  return href.startsWith('/') ? <Link to={href}>{children}</Link> : <a href={href}>{children}</a>
 }
 
 function useRail(loaded: boolean) {
@@ -74,72 +87,72 @@ function RailArrows({ rail, label }: { rail: ReturnType<typeof useRail>; label: 
   </div>
 }
 
-function Shelf({ endpoint, wide = false, recommendations = false }: { endpoint: string; wide?: boolean; recommendations?: boolean }) {
-  const result = useResource<Rail>(endpoint)
+function Shelf({ endpoint, wide = false }: { endpoint: string; wide?: boolean }) {
+  const result = useHomeResource<Rail>(endpoint)
   const [expanded, setExpanded] = useState(false)
-  const extra = useResource<Catalog>(expanded ? '/products?sort=popular' : null)
   const rail = useRail(Boolean(result.data?.items.length))
   if (!result.data) return <section className="home-shelf"><LoadState {...result} label="Loading products…" /></section>
-  const { items, title, actionUrl } = result.data
-  if (!items.length) return null
-  const more = extra.data?.items.filter(item => !items.some(current => current.slug === item.slug)).slice(0, 5)
+  const { items, title, actionUrl, moreItems } = result.data
+  const canExpand = Boolean(moreItems?.length)
   return <section className={`home-shelf${wide ? ' home-shelf-wide' : ''}`} aria-label={title}>
     <div className="home-shelf-heading"><h2>{title}</h2>
       <div className="home-shelf-actions"><RailArrows rail={rail} label={title} /></div>
     </div>
-    <div className="home-shelf-viewport" ref={rail.viewport}><ProductGrid items={items} quickActions={!wide} /></div>
-    {recommendations && <div className="recommendations-more" id="more-recommendations" hidden={!expanded}>
-      {expanded && (more ? <ProductGrid items={more} quickActions /> : <LoadState {...extra} label="Loading more recommendations…" />)}
+    {items.length ? <div className="home-shelf-viewport" ref={rail.viewport}><ProductGrid items={items} quickActions={!wide} /></div>
+      : <LoadState {...result} label="No products available." />}
+    {canExpand && <div className="recommendations-more" id="more-recommendations" hidden={!expanded}>
+      {expanded && moreItems && <ProductGrid items={moreItems} quickActions={!wide} />}
     </div>}
     <div className="home-show-all">
-      {recommendations && <button className="button outline" type="button" aria-expanded={expanded} aria-controls="more-recommendations"
+      {canExpand && <button className="button outline" type="button" aria-expanded={expanded} aria-controls="more-recommendations"
         onClick={() => setExpanded(value => !value)}>{expanded ? 'See less' : 'See more'}</button>}
-      {(!recommendations || expanded) && <Link className="button outline" to={actionUrl} aria-label={`Show all: ${title}`}>Show all <ArrowRight size={17} /></Link>}
+      {(!canExpand || expanded) && <Link className="button outline" to={actionUrl} aria-label={`Show all: ${title}`}>Show all <ArrowRight size={17} /></Link>}
     </div>
   </section>
 }
 
-function LinkRail({ section, title, all }: { section: string; title?: string; all?: HomeLink }) {
-  const result = useResource<HomeLink[]>(`/home/links/${section}`)
-  const rail = useRail(Boolean(result.data?.length))
+function LinkRail({ section }: { section: string }) {
+  const result = useHomeBlock<HomeLink>(`links/${section}`)
+  const rail = useRail(Boolean(result.data?.items.length))
   if (!result.data) return <LoadState {...result} label="Loading…" />
+  const { title, items, actionUrl } = result.data
   const shortcuts = section === 'shortcuts'
-  return <section className={`home-link-rail home-link-${section}`} aria-label={title ?? 'Browse categories'}>
-    {title ? <div className="home-shelf-heading"><h2>{title}</h2><RailArrows rail={rail} label={title} /></div> : <RailArrows rail={rail} label="categories" />}
-    <div className="link-rail-scroll" ref={rail.viewport}>
-      {result.data.map((item, index) => {
-        // Earlier API versions omit shortcut artwork and use the original order.
-        const artwork = item.artwork ?? (shortcuts ? `/eneba-home/shortcuts/${index + 1}.svg` : undefined)
-        return <Destination item={item} key={item.label}>
-          {artwork && (shortcuts
-            ? <span className="shortcut-icon" style={{ maskImage: `url("${artwork}")` }} aria-hidden="true" />
-            : <img src={artwork} alt="" loading="lazy" />)}
-          <span className={section === 'egift' ? 'sr-only' : undefined}>{item.label}</span>
-        </Destination>
-      })}
-    </div>
-    {all && <div className="home-show-all"><Destination item={all}>Show all <ArrowRight size={17} /></Destination></div>}
+  const arrows = <RailArrows rail={rail} label={title ?? 'links'} />
+  return <section className={`home-link-rail home-link-${section}`} aria-label={title}>
+    {!shortcuts && title ? <div className="home-shelf-heading"><h2>{title}</h2>{arrows}</div> : arrows}
+    {items.length ? <div className="link-rail-scroll" ref={rail.viewport}>
+      {items.map(item => <Destination href={item.href} key={item.label}>
+        {item.artwork && (shortcuts
+          ? <span className="shortcut-icon" style={{ maskImage: `url("${item.artwork}")` }} aria-hidden="true" />
+          : <img src={item.artwork} alt="" loading="lazy" />)}
+        <span className={section === 'egift' && item.artwork ? 'sr-only' : undefined}>{item.label}</span>
+      </Destination>)}
+    </div> : <LoadState {...result} label="No links available." />}
+    {actionUrl && <div className="home-show-all"><Destination href={actionUrl}>Show all <ArrowRight size={17} /></Destination></div>}
   </section>
 }
+
+type GenreTile = Genre & { href?: string; artwork?: string }
 
 function Directory() {
-  const initialTileCount = 7
-  const result = useResource<Genre[]>('/home/genres')
+  const result = useHomeBlock<GenreTile>('genres')
   const [expanded, setExpanded] = useState(false)
   const firstRevealedTile = useRef<HTMLAnchorElement>(null)
-  const items = result.data ?? []
+  const items = result.data?.items ?? []
+  const initialTileCount = result.data?.initialCount ?? items.length
   useEffect(() => {
     if (expanded) firstRevealedTile.current?.focus()
   }, [expanded])
 
-  return <section className="home-shelf" aria-labelledby="home-genres-title">
-    <div className="home-shelf-heading"><h2 id="home-genres-title">Categories</h2></div>
-    {!result.data && <LoadState {...result} label="Loading categories…" />}
+  const title = result.data?.title
+  return <section className="home-shelf" aria-labelledby={title ? 'home-genres-title' : undefined}>
+    {title && <div className="home-shelf-heading"><h2 id="home-genres-title">{title}</h2></div>}
+    {!items.length && <LoadState {...result} label={result.data ? 'No categories available.' : 'Loading categories…'} />}
     <div className="home-directory" id="home-genres">
-      {(expanded ? items : items.slice(0, initialTileCount)).map((item, index) => <Link key={item.slug} to={`/category/${item.slug}`}
+      {(expanded ? items : items.slice(0, initialTileCount)).map((item, index) => <Link key={item.slug} to={item.href ?? `/category/${encodeURIComponent(item.slug)}`}
         ref={index === initialTileCount ? firstRevealedTile : undefined}>
         <span>{item.count}<span className="sr-only"> {item.count === 1 ? 'listing' : 'listings'}</span></span>
-        <img src={`/eneba-home/genres/${item.slug}.svg`} alt="" width="40" height="40" loading="lazy" />
+        {item.artwork && <img src={item.artwork} alt="" width="40" height="40" loading="lazy" />}
         <span>{item.label}</span>
       </Link>)}
     </div>
@@ -152,13 +165,13 @@ export function Home() {
     <Promotions />
     <div className="container home-body">
       <LinkRail section="shortcuts" />
-      <Shelf endpoint="/home/section/top-up" wide />
-      <Shelf endpoint="/home/best-sellers" recommendations />
-      <Shelf endpoint="/home/section/game" />
-      <LinkRail section="egift" title="Best selling eGift Cards" all={{ label: 'eGift Cards', href: '/store/e-gift-cards' }} />
-      <Shelf endpoint="/home/section/gift-card" />
+      <Shelf endpoint="section/top-up" wide />
+      <Shelf endpoint="best-sellers" />
+      <Shelf endpoint="section/game" />
+      <LinkRail section="egift" />
+      <Shelf endpoint="section/gift-card" />
     </div>
-    <div className="home-band home-band-upcoming"><div className="container home-band-inner"><LinkRail section="upcoming" title="Upcoming games" all={{ label: 'Upcoming games', href: '/store/upcoming-games' }} /></div></div>
+    <div className="home-band home-band-upcoming"><div className="container home-band-inner"><LinkRail section="upcoming" /></div></div>
     <div className="home-band home-band-genres"><div className="container home-band-inner"><Directory /></div></div>
   </div>
 }

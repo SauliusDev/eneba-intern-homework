@@ -12,11 +12,33 @@ type homeLink struct {
 	Icon    string `json:"icon,omitempty"`
 }
 
-func (a *app) homeLinks(w http.ResponseWriter, r *http.Request) {
+type homeLinkRail struct {
+	homeBlock[homeLink]
+	ActionURL string `json:"actionUrl,omitempty"`
+}
+
+func (a *app) homeLinks(versioned bool) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		block, ok := linkRail(r.PathValue("section"))
+		if !ok {
+			writeError(w, http.StatusNotFound, "Homepage section not found.")
+			return
+		}
+		if versioned {
+			writeJSON(w, http.StatusOK, block)
+			return
+		}
+		writeJSON(w, http.StatusOK, block.Items)
+	}
+}
+
+func linkRail(section string) (homeLinkRail, bool) {
 	const official = "https://www.eneba.com"
-	switch r.PathValue("section") {
+	var block homeLinkRail
+	switch section {
 	case "shortcuts":
-		items := []homeLink{
+		block.Title = "Browse categories"
+		block.Items = []homeLink{
 			{Label: "Games", Href: "/store/games", Icon: "game"},
 			{Label: "Gaming eCards", Href: "/store/gaming-gift-cards", Icon: "gift-card"},
 			{Label: "eGift Cards", Href: "/store/e-gift-cards", Icon: "gift-card"},
@@ -37,12 +59,13 @@ func (a *app) homeLinks(w http.ResponseWriter, r *http.Request) {
 			{Label: "Pre-orders", Href: "/store/upcoming-games", Icon: "clock"},
 			{Label: "Cheap games", Href: "/promo/cheap-games", Icon: "credit"},
 		}
-		for index := range items {
-			items[index].Artwork = fmt.Sprintf("/eneba-home/shortcuts/%d.svg", index+1)
+		for index := range block.Items {
+			block.Items[index].Artwork = fmt.Sprintf("/eneba-home/shortcuts/%d.svg", index+1)
 		}
-		writeJSON(w, http.StatusOK, items)
 	case "egift":
-		writeJSON(w, http.StatusOK, []homeLink{
+		block.Title = "Best selling eGift Cards"
+		block.ActionURL = "/store/e-gift-cards"
+		block.Items = []homeLink{
 			{Label: "Razer", Href: official + "/store/razer-gold-gift-cards", Artwork: "/eneba-home/gifts/razer.jpg"},
 			{Label: "Netflix", Href: official + "/store/netflix-gift-cards", Artwork: "/eneba-home/gifts/netflix.jpg"},
 			{Label: "Amazon", Href: official + "/store/amazon-gift-cards", Artwork: "/eneba-home/gifts/amazon.jpg"},
@@ -53,13 +76,16 @@ func (a *app) homeLinks(w http.ResponseWriter, r *http.Request) {
 			{Label: "Discord", Href: official + "/store/discord-gift-cards", Artwork: "/eneba-home/gifts/discord.jpg"},
 			{Label: "Zalando", Href: official + "/store/zalando-gift-cards", Artwork: "/eneba-home/gifts/zalando.jpg"},
 			{Label: "Airbnb", Href: official + "/store/airbnb-gift-cards", Artwork: "/eneba-home/gifts/airbnb.jpg"},
-		})
+		}
 	case "upcoming":
-		writeJSON(w, http.StatusOK, []homeLink{
+		block.Title = "Upcoming games"
+		block.ActionURL = "/store/upcoming-games"
+		block.Items = []homeLink{
 			{Label: "Grand Theft Auto VI", Href: "/promo/gta-6-keys", Artwork: "/eneba-home/hero-gta-vi-preview.jpg"},
 			{Label: "Dawn of War IV", Href: "/promo/warhammer-game-keys", Artwork: "/eneba-home/dawn-of-war-iv.jpg"},
-		})
+		}
 	default:
-		writeError(w, http.StatusNotFound, "Homepage section not found.")
+		return homeLinkRail{}, false
 	}
+	return block, true
 }

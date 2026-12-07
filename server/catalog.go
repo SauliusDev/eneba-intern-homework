@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"errors"
 	"net/http"
-	"net/url"
 	"strconv"
 	"strings"
 )
@@ -24,6 +23,7 @@ type product struct {
 	OfferCount          int    `json:"offerCount"`
 	BestOfferID         int64  `json:"bestOfferId"`
 	HideComparisonPrice bool   `json:"hideComparisonPrice,omitempty"`
+	Href                string `json:"href,omitempty"`
 }
 
 // USD wallet denominations are used to seed sample offers, not as EUR comparison prices.
@@ -228,84 +228,6 @@ func (a *app) homeCategories(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, categories)
-}
-
-func (a *app) homeSection(w http.ResponseWriter, r *http.Request) {
-	productType := r.PathValue("type")
-	var title string
-	err := a.db.QueryRowContext(r.Context(), `SELECT shelf_title FROM categories WHERE type = $1`, productType).Scan(&title)
-	if errors.Is(err, sql.ErrNoRows) {
-		writeError(w, http.StatusNotFound, "Category not found.")
-		return
-	}
-	if err != nil {
-		internalError(w, err)
-		return
-	}
-	page := 1
-	if productType == "game" {
-		// The first five games already appear in the best-sellers block.
-		page = 2
-	}
-	items, _, err := a.products(r.Context(), filters{
-		productType: productType, sort: "popular", maxPrice: -1, page: page, pageSize: 5,
-	})
-	if err != nil {
-		internalError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, map[string]any{
-		"title": title, "items": items, "actionUrl": "/store?type=" + url.QueryEscape(productType),
-	})
-}
-
-func (a *app) homeProducts(title, sort string) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		items, _, err := a.products(r.Context(), filters{sort: sort, maxPrice: -1, page: 1, pageSize: 5})
-		if err != nil {
-			internalError(w, err)
-			return
-		}
-		actionURL := "/store?sort=" + sort
-		if sort == "recommended" {
-			actionURL = "/store"
-		}
-		writeJSON(w, http.StatusOK, map[string]any{"title": title, "items": items, "actionUrl": actionURL})
-	}
-}
-
-func (a *app) banner(w http.ResponseWriter, r *http.Request) {
-	type promotion struct {
-		ID             int    `json:"id"`
-		Eyebrow        string `json:"eyebrow"`
-		Headline       string `json:"headline"`
-		Description    string `json:"description"`
-		Artwork        string `json:"artwork"`
-		PreviewArtwork string `json:"previewArtwork"`
-		ActionLabel    string `json:"actionLabel"`
-		ActionURL      string `json:"actionUrl"`
-	}
-	rows, err := a.db.QueryContext(r.Context(), `SELECT id, eyebrow, headline, description, artwork, preview_artwork, action_label, action_url
-		FROM promotions ORDER BY id LIMIT 6`)
-	if err != nil {
-		internalError(w, err)
-		return
-	}
-	defer rows.Close()
-	promotions := []promotion{}
-	for rows.Next() {
-		var b promotion
-		if err := rows.Scan(&b.ID, &b.Eyebrow, &b.Headline, &b.Description, &b.Artwork, &b.PreviewArtwork, &b.ActionLabel, &b.ActionURL); err != nil {
-			internalError(w, err)
-			return
-		}
-		promotions = append(promotions, b)
-	}
-	if err := rows.Err(); err != nil {
-		internalError(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, promotions)
 }
 
 func (a *app) suggestions(w http.ResponseWriter, r *http.Request) {
