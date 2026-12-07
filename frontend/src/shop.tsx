@@ -1,26 +1,37 @@
 import { ArrowRight, ChevronLeft, ChevronRight, Gamepad2, Globe2, KeyRound, SearchX, ShieldCheck, ShoppingCart, SlidersHorizontal, Star, Zap } from 'lucide-react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { useState } from 'react'
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
+import { useEffect, useState } from 'react'
 import { money, useResource, type Catalog, type Offer, type Product, type ShopCategory } from './api'
 import { useCart } from './cart'
 import { Breadcrumb, LoadState, ProductGrid } from './ui'
 
-const platforms = ['Steam', 'Xbox', 'GOG', 'Rockstar']
-const regions = ['Global', 'Europe', 'North America']
-
 export { Home } from './home'
 
-export function Store() {
+const storefrontTitles: Record<string, string> = {
+  software: 'Buy PC Software keys at the best price',
+  'gift-card': 'Buy eGift cards at the best price! | Prepaid gift cards',
+  'top-up': 'Top Up PUBG UC, Free Fire Diamonds, and more Mobile Games!',
+  game: 'Buy Games, Gift Cards & Top Ups Cheaper',
+}
+
+export function Store({ productType }: { productType?: string }) {
   const [params, setParams] = useSearchParams()
   const [filtersVisible, setFiltersVisible] = useState(false)
   const query = params.get('q')
-  const result = useResource<Catalog>(`/products?${params}`)
+  const effective = new URLSearchParams(params)
+  if (productType) effective.set('type', productType)
+  const result = useResource<Catalog>(`/products?${effective}`)
   const categories = useResource<ShopCategory[]>('/home/categories')
-  const category = categories.data?.find(item => item.type === params.get('type'))
+  const facets = useResource<{ platforms: string[]; regions: string[] }>(`/products/facets?${new URLSearchParams({ type: effective.get('type') ?? '' })}`)
+  const category = categories.data?.find(item => item.type === effective.get('type'))
 
   function change(key: string, value: string) {
     const next = new URLSearchParams(params)
     if (key !== 'page') next.delete('page')
+    if (key === 'type') {
+      next.delete('platform')
+      next.delete('region')
+    }
     if (value) next.set(key, value)
     else next.delete(key)
     setParams(next)
@@ -41,16 +52,16 @@ export function Store() {
 
   const last = result.data ? Math.max(1, Math.ceil(result.data.total / result.data.pageSize)) : 1
   const activeFilters = [
-    { key: 'type', label: category?.label },
+    { key: 'type', label: productType ? null : category?.label },
     { key: 'platform', label: params.get('platform') },
     { key: 'region', label: params.get('region') },
     { key: 'maxPrice', label: params.has('maxPrice') && Number.isFinite(Number(params.get('maxPrice'))) ? `Up to ${money(Number(params.get('maxPrice')))}` : null },
   ]
-  return <div className="container interior">
+  return <div className={`container interior store-page${productType ? ' store-page-category' : ''}`}>
     <Breadcrumb items={[{ label: 'Store' }]} />
     <div className="page-top">
-      <h1>{query ? `Results for “${query}”` : category?.label ?? 'Browse the marketplace'}</h1>
-      <p>{query ? 'Browse the closest matches in the marketplace.' : 'Compare games, gift cards, digital top ups and more.'}</p>
+      <h1>{query ? `Results for “${query}”` : productType && storefrontTitles[productType] || category?.label || 'Browse the marketplace'}</h1>
+      {!productType && <p>{query ? 'Browse the closest matches in the marketplace.' : 'Compare games, gift cards, digital top ups and more.'}</p>}
     </div>
     <div className="catalog-layout">
       <aside className="filters" aria-label="Catalog filters">
@@ -59,7 +70,13 @@ export function Store() {
           <SlidersHorizontal size={17} /> {filtersVisible ? 'Hide filters' : 'Show filters'}
         </button>
         <div className={filtersVisible ? 'filter-fields expanded' : 'filter-fields'} id="filter-fields">
-          {!!categories.data?.length && <fieldset><legend>Product type</legend>
+          <label className="price-filter">{productType ? 'Price range (EUR)' : 'Maximum price'}
+            <select value={params.get('maxPrice') ?? ''} onChange={e => change('maxPrice', e.target.value)}>
+              <option value="">Any price</option><option value="500">Up to €5</option>
+              <option value="1000">Up to €10</option><option value="2000">Up to €20</option><option value="4000">Up to €40</option>
+            </select>
+          </label>
+          {!productType && !!categories.data?.length && <fieldset><legend>Product type</legend>
             <label className="filter-choice">
               <input type="radio" name="type" checked={!params.has('type')} onChange={() => change('type', '')} /> All products
             </label>
@@ -67,14 +84,8 @@ export function Store() {
               <input type="radio" name="type" checked={params.get('type') === item.type} onChange={() => change('type', item.type)} /> {item.label}
             </label>)}
           </fieldset>}
-          {facet('platform', 'Platform', platforms)}
-          {facet('region', 'Region', regions)}
-          <label className="price-filter">Maximum price
-            <select value={params.get('maxPrice') ?? ''} onChange={e => change('maxPrice', e.target.value)}>
-              <option value="">Any price</option><option value="500">Up to €5</option>
-              <option value="1000">Up to €10</option><option value="2000">Up to €20</option><option value="4000">Up to €40</option>
-            </select>
-          </label>
+          {facets.data && facet('platform', 'Platform', facets.data.platforms)}
+          {facets.data && facet('region', 'Region', facets.data.regions)}
           <button className="button outline mobile-filter-clear" onClick={clearFilters}>Clear filters</button>
         </div>
       </aside>
@@ -94,7 +105,7 @@ export function Store() {
             aria-label={`Remove ${filter.label} filter`} onClick={() => change(filter.key, '')}>{filter.label} <span aria-hidden="true">×</span></button>)}
         </div>}
         {!result.data ? <LoadState {...result} label="Loading games…" />
-          : result.data.items.length ? <ProductGrid items={result.data.items} />
+          : result.data.items.length ? <ProductGrid items={result.data.items} quickActions />
           : <div className="empty-state"><SearchX size={34} /><h2>No products on this page</h2>
             <p>Try a different name or remove some filters.</p>
             <Link className="button yellow" to="/store">See all games</Link>
@@ -130,7 +141,11 @@ function OfferRow({ offer, featured }: { offer: Offer; featured: boolean }) {
 
 export function ProductPage() {
   const { slug } = useParams()
+  const { hash } = useLocation()
   const result = useResource<Product & { offers: Offer[] }>(`/products/${encodeURIComponent(slug ?? '')}`)
+  useEffect(() => {
+    if (result.data && hash === '#seller-offers') document.getElementById('seller-offers')?.scrollIntoView()
+  }, [result.data, hash])
   if (!result.data) return <div className="container interior"><Breadcrumb items={[{ label: 'Store', to: '/store' }, { label: 'Game' }]} />
     <LoadState {...result} label="Loading this game…" /></div>
   const item = result.data

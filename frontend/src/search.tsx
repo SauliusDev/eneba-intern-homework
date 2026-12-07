@@ -6,7 +6,7 @@ import { money, useResource, type Product } from './api'
 export function GlobalSearch() {
   const navigate = useNavigate()
   const location = useLocation()
-  const currentQuery = location.pathname === '/store' ? new URLSearchParams(location.search).get('q') ?? '' : ''
+  const currentQuery = location.pathname.startsWith('/store') ? new URLSearchParams(location.search).get('q') ?? '' : ''
   const [query, setQuery] = useState(currentQuery)
   const [debounced, setDebounced] = useState('')
   const [open, setOpen] = useState(false)

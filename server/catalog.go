@@ -22,20 +22,22 @@ type product struct {
 	Retail      int    `json:"retailCents"`
 	Price       int    `json:"priceCents"`
 	OfferCount  int    `json:"offerCount"`
+	BestOfferID int64  `json:"bestOfferId"`
 }
 
 const productColumns = `p.slug, p.type, p.title, p.platform, p.region, p.genre, p.description, p.artwork,
-	p.retail_cents, stock.price, stock.offer_count`
+	p.retail_cents, stock.price, stock.offer_count, stock.best_offer_id`
 const productFrom = ` FROM products p
 	CROSS JOIN LATERAL (
-		SELECT min(price_cents) AS price, count(*) AS offer_count FROM offers WHERE product_id = p.id
+		SELECT price_cents AS price, id AS best_offer_id, count(*) OVER () AS offer_count
+		FROM offers WHERE product_id = p.id ORDER BY price_cents, id LIMIT 1
 	) stock `
 
 type scanner interface{ Scan(...any) error }
 
 func scanProduct(row scanner, value *product) error {
 	return row.Scan(&value.Slug, &value.Type, &value.Title, &value.Platform, &value.Region, &value.Genre,
-		&value.Description, &value.Artwork, &value.Retail, &value.Price, &value.OfferCount)
+		&value.Description, &value.Artwork, &value.Retail, &value.Price, &value.OfferCount, &value.BestOfferID)
 }
 
 type filters struct {
@@ -48,10 +50,14 @@ type filters struct {
 
 var sortSQL = map[string]string{
 	"popular": "p.sales_rank, p.id",
-	"deals":   "(p.retail_cents - stock.price)::numeric / p.retail_cents DESC, p.sales_rank, p.id",
-	"price":   "stock.price, p.sales_rank, p.id",
-	"high":    "stock.price DESC, p.sales_rank, p.id",
-	"name":    "lower(p.title), p.id",
+	"recommended": `CASE p.slug
+		WHEN 'fortnite-1000-vbucks' THEN 1 WHEN 'xbox-gift-card-25-usd' THEN 2
+		WHEN 'elden-ring' THEN 3 WHEN 'steam-wallet-10-usd' THEN 4
+		WHEN 'cyberpunk-2077' THEN 5 ELSE 6 END, p.sales_rank, p.id`,
+	"deals": "(p.retail_cents - stock.price)::numeric / p.retail_cents DESC, p.sales_rank, p.id",
+	"price": "stock.price, p.sales_rank, p.id",
+	"high":  "stock.price DESC, p.sales_rank, p.id",
+	"name":  "lower(p.title), p.id",
 }
 
 func (a *app) products(ctx context.Context, f filters) ([]product, int, error) {
@@ -126,6 +132,38 @@ func (a *app) catalog(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"items": items, "total": total, "page": f.page, "pageSize": f.pageSize})
 }
 
+func (a *app) catalogFacets(w http.ResponseWriter, r *http.Request) {
+	rows, err := a.db.QueryContext(r.Context(), `SELECT DISTINCT p.platform, p.region FROM products p
+		WHERE ($1 = '' OR p.type = $1) AND EXISTS (SELECT 1 FROM offers WHERE product_id = p.id) ORDER BY p.platform, p.region`,
+		r.URL.Query().Get("type"))
+	if err != nil {
+		internalError(w, err)
+		return
+	}
+	defer rows.Close()
+	platforms, regions := []string{}, []string{}
+	seen := map[string]bool{}
+	for rows.Next() {
+		var platform, region string
+		if err := rows.Scan(&platform, &region); err != nil {
+			internalError(w, err)
+			return
+		}
+		if len(platforms) == 0 || platforms[len(platforms)-1] != platform {
+			platforms = append(platforms, platform)
+		}
+		if !seen[region] {
+			seen[region] = true
+			regions = append(regions, region)
+		}
+	}
+	if err := rows.Err(); err != nil {
+		internalError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string][]string{"platforms": platforms, "regions": regions})
+}
+
 func (a *app) homeCategories(w http.ResponseWriter, r *http.Request) {
 	type category struct {
 		Label   string `json:"label"`
@@ -190,9 +228,11 @@ func (a *app) homeProducts(title, sort string) http.HandlerFunc {
 			internalError(w, err)
 			return
 		}
-		writeJSON(w, http.StatusOK, map[string]any{
-			"title": title, "items": items, "actionUrl": "/store?sort=" + sort,
-		})
+		actionURL := "/store?sort=" + sort
+		if sort == "recommended" {
+			actionURL = "/store"
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"title": title, "items": items, "actionUrl": actionURL})
 	}
 }
 

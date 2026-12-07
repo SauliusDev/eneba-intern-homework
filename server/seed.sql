@@ -98,8 +98,14 @@ FROM (VALUES
      'Upscale windowed games and experiment with frame generation on Windows.', 'lossless-scaling.jpg', 699, 118),
     ('displayfusion', 'software', 'DisplayFusion', 'Steam', 'Global', 'Desktop customization',
      'Manage a multi-monitor Windows desktop with monitor profiles, taskbars, and window shortcuts.', 'displayfusion.jpg', 3999, 119),
-    ('rpg-maker-vx-ace', 'software', 'RPG Maker VX Ace', 'Steam', 'Global', 'Game creation',
-     'Build classic role-playing games with a tile-based map editor and a scripting system.', 'rpg-maker-vx-ace.jpg', 6999, 120)
+     ('rpg-maker-vx-ace', 'software', 'RPG Maker VX Ace', 'Steam', 'Global', 'Game creation',
+      'Build classic role-playing games with a tile-based map editor and a scripting system.', 'rpg-maker-vx-ace.jpg', 6999, 120),
+     ('free-fire-diamonds', 'top-up', 'Free Fire Diamonds', 'Garena', 'Global', 'In-game currency',
+      'Explore a sample Diamonds denomination for Free Fire.', 'free-fire-top-up.jpg', 599, 97),
+     ('wuthering-waves-lunites', 'top-up', 'Wuthering Waves Lunites', 'Kuro Games', 'Global', 'In-game currency',
+      'Compare a sample Lunites pack for Wuthering Waves.', 'wuthering-waves-top-up.jpg', 599, 98),
+     ('mobile-legends-diamonds', 'top-up', 'Mobile Legends Diamonds', 'Moonton', 'Global', 'In-game currency',
+      'Browse a sample Diamonds pack for Mobile Legends: Bang Bang.', 'mobile-legends-top-up.jpg', 499, 99)
 ) AS catalog(slug,type,title,platform,region,genre,description,cover,retail,rank)
 ON CONFLICT (slug) DO NOTHING;
 
@@ -123,9 +129,9 @@ VALUES (1, 'SURFSHARK', 'Surfshark VPN offer', 'See the official offer on Eneba.
         'https://www.eneba.com/promo/gta-6-keys'),
        (4, 'PRICE HACK GAMES', 'Cheap games', 'See the official Eneba offers.',
         '/eneba-home/hero-cheap-games.jpg', '/eneba-home/hero-cheap-games-preview.jpg', 'Browse the promotion',
-        'https://www.eneba.com/promo/cheap-games')
+        '/promo/cheap-games')
 ON CONFLICT (id) DO UPDATE SET
   eyebrow = EXCLUDED.eyebrow, headline = EXCLUDED.headline, description = EXCLUDED.description,
   artwork = EXCLUDED.artwork, preview_artwork = EXCLUDED.preview_artwork,
   action_label = EXCLUDED.action_label, action_url = EXCLUDED.action_url
-WHERE promotions.preview_artwork = '';
+WHERE promotions.preview_artwork = '' OR (promotions.id = 4 AND promotions.action_url IS DISTINCT FROM EXCLUDED.action_url);

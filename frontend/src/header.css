@@ -181,6 +181,12 @@
   white-space: nowrap;
 }
 
+@media (min-width: 801px) {
+  .eneba-nav-links { justify-content: space-between; }
+  .eneba-nav-links a { flex: 0 1 auto; white-space: normal; line-height: 1.15; }
+  .eneba-nav-links a svg, .eneba-nav-links a img { flex-shrink: 0; }
+}
+
 @media (max-width: 800px) {
   .eneba-masthead {
     display: grid;

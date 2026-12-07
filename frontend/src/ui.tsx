@@ -1,7 +1,8 @@
-import { ArrowRight, ChevronRight, Gamepad2, Globe2 } from 'lucide-react'
+import { ArrowRight, ChevronRight, Gamepad2, Globe2, ShoppingCart } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { money, type Product } from './api'
 import type { ReactNode } from 'react'
+import { useCart } from './cart'
 
 export function ShellMessage({ title, text, action }: { title: string; text?: string; action?: ReactNode }) {
   return <div className="container message"><h1>{title}</h1>{text && <p>{text}</p>}{action}</div>
@@ -30,9 +31,12 @@ function Cover({ product }: { product: Product }) {
   </div>
 }
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({ product, quickActions = false }: { product: Product; quickActions?: boolean }) {
+  const cart = useCart()
+  const added = cart.ids.includes(product.bestOfferId)
+  const detail = `/game/${product.slug}`
   const discount = Math.round((1 - product.priceCents / product.retailCents) * 100)
-  return <Link to={`/game/${product.slug}`} className="product-card">
+  const content = <>
     <Cover product={product} />
     <div className="card-body">
       <h3>{product.title}</h3>
@@ -47,11 +51,21 @@ export function ProductCard({ product }: { product: Product }) {
         {discount > 0 && <span className="discount">−{discount}%</span>}
       </div>
     </div>
-  </Link>
+  </>
+  if (!quickActions) return <Link to={detail} className="product-card">{content}</Link>
+  return <article className="product-card product-card-quick">
+    <Link to={detail} className="product-card-main">{content}</Link>
+    <div className="card-quick-actions">
+      {added ? <Link className="button yellow" to="/cart">View cart</Link> :
+        <button className="button yellow" type="button" onClick={() => cart.add(product.bestOfferId)}
+          disabled={!product.bestOfferId || cart.ids.length >= 20}><ShoppingCart size={16} /> Add to cart</button>}
+      <Link className="button outline" to={`${detail}#seller-offers`}>View offers</Link>
+    </div>
+  </article>
 }
 
-export function ProductGrid({ items }: { items: Product[] }) {
-  return <div className="product-grid">{items.map(item => <ProductCard key={item.slug} product={item} />)}</div>
+export function ProductGrid({ items, quickActions }: { items: Product[]; quickActions?: boolean }) {
+  return <div className="product-grid">{items.map(item => <ProductCard key={item.slug} product={item} quickActions={quickActions} />)}</div>
 }
 
 export function BrowseButton() {
